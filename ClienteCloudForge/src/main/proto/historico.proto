@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package cloudforge;
+
+option java_multiple_files = true;
+option java_package = "com.mycompany.cloudforge";
+
+import "nomes.proto";   // reaproveita a mensagem Vazio
+
+// Bônus: histórico global, guardado num processo separado das instâncias
+service HistoricoService {
+  rpc Registrar(RegistroGlobal) returns (RegistroGlobal);  // devolve o registro já com o número global
+  rpc Listar(Vazio) returns (HistoricoGlobal);
+}
+
+message RegistroGlobal {
+  int64 numeroGlobal = 1;  // gerado pelo serviço de histórico: nunca repete entre instâncias
+  string instancia = 2;    // quem processou, ex.: srv-50051
+  int64 idTarefa = 3;      // número local da instância
+  string descricao = 4;    // ex.: CALCULO 5
+}
+
+message HistoricoGlobal {
+  int64 total = 1;
+  repeated RegistroGlobal registros = 2;   // os 10 últimos
+}

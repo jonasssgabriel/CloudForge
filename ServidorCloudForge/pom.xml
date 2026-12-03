@@ -10,8 +10,8 @@
   <packaging>jar</packaging>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>26</maven.compiler.release>
-    <exec.mainClass>com.mycompany.servidorcloudforge.ServidorCloudForge</exec.mainClass>
+    <maven.compiler.release>17</maven.compiler.release>
+    <exec.mainClass>com.mycompany.servidorcloudforge.Servidor50051</exec.mainClass>
     <grpc.version>1.75.0</grpc.version>
     <protobuf.version>3.25.5</protobuf.version>
   </properties>

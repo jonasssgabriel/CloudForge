@@ -74,3 +74,20 @@ Ferramenta usada: Claude Code, com outros agentes orquestrados via Orca (subagen
 | Antigravity (Gemini 4 Neon) | Polir a tela: colunas sem truncar, hierarquia, contraste, animações com um único Timer | Layout responsivo, sparklines, toasts, atalhos | Recusados: efeitos de brilho e elementos decorativos |
 | Antigravity (Gemini 4 Neon) | Criar `PainelEstadoLocal` e `PainelPrazo` como componentes isolados | Os dois painéis, depois integrados com eventos reais | Integração feita por um único agente, para evitar edição simultânea |
 
+
+## Prompt 7: refazer no escopo do documento da professora (03/12)
+
+> Continue e altere o projeto completo para este escopo que a professora passou e mantenha a mesma lógica do código simples, igual das aulas, pois precisaremos defender.
+
+**O que foi pedido:** seguir o documento "CloudForge: arquitetura, ajustes e próximos passos" (27/11), usando como base o código simples da entrega de 27/11 (JFrame Form do NetBeans, `synchronized` curto, comentários em português).
+
+**O que a IA fez:**
+- Trocou o código antigo (cliente com muitos painéis e animações) pela base simples de 27/11.
+- Ajuste 4.1: Enviar e Ver estado chamam o gRPC numa thread separada; a tela não trava no teste de deadline.
+- Ajuste 4.2: `record Servidor` e lista `volatile` imutável, trocada de uma vez em `atualizarLista`.
+- Ajuste 4.3: `maven.compiler.release` 17 nos quatro `pom.xml`.
+- Seção 5: `HealthStatusManager` no servidor, comandos `health off` e `health on`, Round Robin no cliente com `avancarIndice` `synchronized` e `Health.Check` fora do bloqueio, mensagem quando nenhum servidor está saudável.
+- Seção 6 (bônus): novo projeto `ServicoHistorico`, registrado no serviço de nomes como `historico`, com número global gerado nele.
+- Executou o roteiro da seção 7 com processos reais (rodízio, NOT_SERVING e volta, queda, servidor que volta, nenhum saudável, deadline, 20 envios simultâneos sem número repetido, histórico global batendo com a soma das instâncias, histórico fora do ar).
+
+**O que o grupo decidiu:** se o histórico global cair, a tarefa não falha e fica só no histórico local (sem nova tentativa, para não duplicar). O limite de tarefas simultâneas com `Semaphore`, opcional no documento, não foi feito.

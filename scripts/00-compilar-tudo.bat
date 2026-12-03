@@ -3,7 +3,7 @@ chcp 65001 >nul
 set "JAVA_HOME=C:\Program Files\Apache NetBeans\jdk"
 set "PATH=%JAVA_HOME%\bin;C:\Program Files\Apache NetBeans\java\maven\bin;%PATH%"
 cd /d "%~dp0.."
-for %%P in (ServicoNomes ServidorCloudForge ClienteCloudForge) do (
+for %%P in (ServicoNomes ServicoHistorico ServidorCloudForge ClienteCloudForge) do (
   echo === Compilando %%P ===
   pushd %%P
   call mvn -q clean package

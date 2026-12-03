@@ -3,11 +3,7 @@ chcp 65001 >nul
 set "JAVA_HOME=C:\Program Files\Apache NetBeans\jdk"
 set "PATH=%JAVA_HOME%\bin;C:\Program Files\Apache NetBeans\java\maven\bin;%PATH%"
 cd /d "%~dp0..\ServicoNomes"
-if not exist target\cp.txt (
-  echo Rode 00-compilar-tudo.bat primeiro.
-  pause
-  exit /b 1
-)
-set /p CP=<target\cp.txt
-java -Dstdout.encoding=UTF-8 -cp target\classes;%CP% com.mycompany.servicodenomes.ServicoNomes 
+if not exist target\cp.txt ( echo Rode 00-compilar-tudo.bat primeiro. & pause & exit /b 1 )
+for /f "usebackq delims=" %%C in ("target\cp.txt") do set "CP=%%C"
+java -Dstdout.encoding=UTF-8 -cp target\classes;%CP% com.mycompany.servicodenomes.ServicoNomes
 pause
