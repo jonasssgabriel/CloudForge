@@ -147,8 +147,14 @@ public class TelaCliente extends javax.swing.JFrame {
     // Round Robin com Health Check. Sem synchronized: o Health.Check (rede) fica fora do bloqueio
     private Servidor escolherServidor() {
         List<Servidor> atual = servidores;   // pega a lista uma vez e usa só ela
+        if (atual.isEmpty()) {
+            return null;
+        }
+        // cada envio avança o rodízio uma vez só; a partir dali testa cada servidor uma vez
+        // (com várias threads juntas, avançar a cada tentativa podia testar o mesmo servidor duas vezes)
+        int inicio = avancarIndice(atual.size());
         for (int tentativa = 0; tentativa < atual.size(); tentativa++) {
-            Servidor s = atual.get(avancarIndice(atual.size()));
+            Servidor s = atual.get((inicio + tentativa) % atual.size());
             try {
                 HealthCheckResponse r = s.health()
                         .withDeadlineAfter(PRAZO_HEALTH_SEGUNDOS, TimeUnit.SECONDS)
