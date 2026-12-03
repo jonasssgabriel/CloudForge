@@ -45,6 +45,12 @@ ServidorCloudForge ───────────────> ServicoNomes <
 | **Quais** estão saudáveis | Health Check (`grpc.health.v1.Health`) |
 | **Para qual** vai cada tarefa | Round Robin feito à mão no cliente (sem `round_robin` pronto do gRPC) |
 
+## Material de estudo
+
+[`docs/CloudForge-Estudo.pdf`](docs/CloudForge-Estudo.pdf) explica todo o código e o porquê de cada decisão, com os prints dos testes.
+
+A versão anterior do projeto (interface completa, antes do escopo de 27/11) está guardada no branch [`versao-anterior`](../../tree/versao-anterior) e na tag `v1-versao-anterior`.
+
 ## Pré-requisitos
 
 - **Apache NetBeans** com **JDK 17 ou mais novo** (o `pom.xml` usa `maven.compiler.release` 17).
@@ -73,7 +79,7 @@ Em **cada um** dos quatro: botão direito no projeto > **Clean and Build**, até
 | 2 | `ServicoHistorico`: botão direito no projeto > **Run** | `[HISTORICO] registrado no servico de nomes` |
 | 3 | `Servidor50051.java`: botão direito no arquivo > **Run File** | `[srv-50051] historico global ligado` |
 | 4 | `Servidor50052.java`: botão direito no arquivo > **Run File** | `[srv-50052] historico global ligado` |
-| 5 | `ClienteCloudForge`: botão direito no projeto > **Run** | a tela abre com `srv-50051  srv-50052` |
+| 5 | `ClienteCloudForge`: botão direito no projeto > **Run** | a tela abre com os painéis de srv-50051 e srv-50052 |
 
 `Servidor50051.java` e `Servidor50052.java` ficam em `ServidorCloudForge > Source Packages > com.mycompany.servidorcloudforge`. O `ServicoHistorico` é opcional (bônus): sem ele, tudo funciona e só o histórico global fica desligado.
 
@@ -119,7 +125,7 @@ Feche a tela do cliente e clique no quadrado vermelho de cada aba de saída.
 | Teste | Como mostrar | O que aparece |
 |---|---|---|
 | Registro | subir nomes, histórico e as duas instâncias | a saída do `ServicoNomes` mostra os registros |
-| Descoberta | abrir o cliente | `Servidores: srv-50051 srv-50052`, vindo do serviço de nomes |
+| Descoberta | abrir o cliente | os painéis mostram srv-50051 e srv-50052, vindos do serviço de nomes |
 | Round Robin | **Alternar 6** | alterna 50051, 50052, 50051, ... |
 | NOT_SERVING | `health off` num servidor e **Alternar 6**; depois `health on` | `Pulou srv-50052: NOT_SERVING`; depois volta a alternar |
 | Queda | parar uma instância (quadrado vermelho) e continuar enviando | `Pulou srv-50052: UNAVAILABLE`; tudo vai para a outra |
@@ -144,7 +150,7 @@ Feche a tela do cliente e clique no quadrado vermelho de cada aba de saída.
 | Deadline no servidor | `CloudForgeServiceImpl.executarTarefa`: `Context.current().isCancelled()` |
 | Descoberta e canais criados uma vez | `TelaCliente.atualizarLista` |
 | Lista do cliente sem condição de corrida | `TelaCliente`: `record Servidor` e `volatile List<Servidor> servidores`, trocada de uma vez |
-| Round Robin | `TelaCliente.avancarIndice` (`synchronized`, só o índice) |
+| Round Robin | `TelaCliente.avancarIndice` (`synchronized`, só o índice), chamado uma vez por envio |
 | Health Check antes de cada envio | `TelaCliente.escolherServidor` (fora do bloqueio) |
 | Nenhum saudável | `TelaCliente.enviarTarefa`, quando `escolherServidor` devolve `null` |
 | Tela que não trava | botões chamam o gRPC numa `new Thread`; `log` usa `SwingUtilities.invokeLater` |
