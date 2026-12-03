@@ -85,8 +85,8 @@ Em **cada um** dos quatro: botão direito no projeto > **Clean and Build**, até
 |---|---|
 | **Atualizar lista** | consulta o serviço de nomes de novo e recria os canais |
 | **Enviar** | uma tarefa para o próximo servidor saudável do rodízio |
-| **Enviar 6 seguidas** | 6 envios, um após o outro: mostra o rodízio alternando |
-| **Enviar 20 juntas** | 20 threads ao mesmo tempo (teste de concorrência) |
+| **Alternar 6** | 6 envios, um após o outro: mostra o rodízio alternando |
+| **Concorrência (20)** | 20 threads ao mesmo tempo (teste de concorrência) |
 | **Ver estado** | total processado e as 5 últimas tarefas de cada servidor |
 | **Ver histórico global** | as tarefas de todas as instâncias, com o número global (bônus) |
 | **Limpar** | apaga a área de respostas |
@@ -120,13 +120,13 @@ Feche a tela do cliente e clique no quadrado vermelho de cada aba de saída.
 |---|---|---|
 | Registro | subir nomes, histórico e as duas instâncias | a saída do `ServicoNomes` mostra os registros |
 | Descoberta | abrir o cliente | `Servidores: srv-50051 srv-50052`, vindo do serviço de nomes |
-| Round Robin | **Enviar 6 seguidas** | alterna 50051, 50052, 50051, ... |
-| NOT_SERVING | `health off` num servidor e **Enviar 6 seguidas**; depois `health on` | `Pulou srv-50052: NOT_SERVING`; depois volta a alternar |
+| Round Robin | **Alternar 6** | alterna 50051, 50052, 50051, ... |
+| NOT_SERVING | `health off` num servidor e **Alternar 6**; depois `health on` | `Pulou srv-50052: NOT_SERVING`; depois volta a alternar |
 | Queda | parar uma instância (quadrado vermelho) e continuar enviando | `Pulou srv-50052: UNAVAILABLE`; tudo vai para a outra |
 | Servidor que volta | rodar `Servidor50052.java` de novo e enviar | volta ao rodízio sozinho, com o contador em #1 |
 | Nenhum saudável | parar uma e `health off` na outra | `Nenhum servidor disponível: todos fora do ar ou NOT_SERVING.` |
 | Deadline | `atraso 5000` num servidor e enviar para ele | `DEADLINE_EXCEEDED`; o servidor descarta a tarefa |
-| Concorrência | **Enviar 20 juntas** e **Ver estado** | nenhum número repetido nem pulado em cada instância |
+| Concorrência | **Concorrência (20)** e **Ver estado** | nenhum número repetido nem pulado em cada instância |
 | Estado local × global | **Ver estado** e **Ver histórico global** | as duas instâncias têm sua tarefa #1; o global numera tudo junto |
 
 ![Estado de cada instância e histórico global](docs/img/estado.png)
@@ -153,7 +153,7 @@ Feche a tela do cliente e clique no quadrado vermelho de cada aba de saída.
 
 ## Decisões
 
-- **Só o avanço do índice é `synchronized`.** As threads do "Enviar 20 juntas" disputam o índice do rodízio. O `Health.Check` é chamada de rede e fica fora do bloqueio; dentro dele, os envios seriam atendidos um de cada vez.
+- **Só o avanço do índice é `synchronized`.** As threads do "Concorrência (20)" disputam o índice do rodízio. O `Health.Check` é chamada de rede e fica fora do bloqueio; dentro dele, os envios seriam atendidos um de cada vez.
 - **A lista de servidores do cliente é trocada de uma vez.** `atualizarLista` monta uma lista nova e imutável e só depois troca a referência `volatile`. Quem já pegou a antiga continua com ela, sem ver nada pela metade.
 - **Canais e stubs criados uma única vez**, em `atualizarLista`, e reaproveitados em todos os envios.
 - **Servidor morto continua no serviço de nomes.** Ninguém chama `Desregistrar` (simulação local). Quem descobre que ele caiu é o Health Check, e quando ele volta o rodízio o usa de novo sozinho.
