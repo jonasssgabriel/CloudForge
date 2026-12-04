@@ -453,8 +453,9 @@ footer small{color:var(--mut2);font-size:13px}
 (function(){
   var root=document.getElementById('pwh'); if(!root) return;
   var INK='#0E0F12', BONE='#F2F1EC';
-  var Q=['SERVIDOR\nCAIU?','QUEM É\nO PRÓXIMO?','DEMOROU\nDEMAIS?'];
-  var A=['O RODÍZIO\nDESVIA.','O CLIENTE\nDECIDE.','PRAZO DE\n3 SEGUNDOS.'];
+  // pares pergunta (face escura) e resposta (face clara): cada par é uma peça do projeto
+  var Q=['ONDE ESTÃO\nOS SERVIDORES?','QUEM ESTÁ\nSAUDÁVEL?','PARA QUAL\nVAI A TAREFA?','E SE\nDEMORAR?','QUANTAS JÁ\nFORAM FEITAS?'];
+  var A=['SERVIÇO\nDE NOMES.','HEALTH\nCHECK.','ROUND\nROBIN.','PRAZO DE\n3 SEGUNDOS.','HISTÓRICO\nGLOBAL.'];
   var TAG='Serviço distribuído com gRPC em Java: o próprio cliente reparte as tarefas em rodízio e pula quem não está saudável.';
   var GH='https://github.com/jonasssgabriel/CloudForge';
   var SETA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -565,8 +566,8 @@ footer small{color:var(--mut2);font-size:13px}
     if(n>=40) acum=0;
     // a frase de uma face só muda enquanto ela está toda escondida
     var a=s.a1, hid=hidden(a,zona);
-    if(hid==='L'){ if(st.armed.L){ st.faces.L=(st.faces.L+1)%A.length; st.armed.L=false; escreve(hL,A,st.faces.L,f.a[st.faces.L]); anuncia(); } } else st.armed.L=true;
-    if(hid==='R'){ if(st.armed.R){ st.faces.R=(st.faces.R+1)%Q.length; st.armed.R=false; escreve(hR,Q,st.faces.R,f.q[st.faces.R]); anuncia(); } } else st.armed.R=true;
+    if(hid==='L'){ if(st.armed.L&&st.faces.L!==st.faces.R){ st.faces.L=st.faces.R; st.armed.L=false; escreve(hL,A,st.faces.L,f.a[st.faces.L]); anuncia(); } } else st.armed.L=true;
+    if(hid==='R'){ if(st.armed.R){ st.faces.R=(st.faces.L+1)%Q.length; st.armed.R=false; escreve(hR,Q,st.faces.R,f.q[st.faces.R]); anuncia(); } } else st.armed.R=true;
     // desenho
     var rl=L*(st.reduced?1:dropIn(t)), rx=p[0]+rl*Math.sin(a), ry=p[1]+rl*Math.cos(a);
     var poly=rightOfLine(p,a,w,h);
