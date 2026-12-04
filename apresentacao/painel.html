@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudForge · Painel ao vivo (Bônus)</title>
+<link rel="icon" type="image/svg+xml" href="img/logo-simbolo.svg">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+
+<div id="palco" role="application" aria-label="Painel ao vivo do CloudForge">
+
+  <!-- ================================================================ TOPO -->
+  <header class="topo">
+    <div class="marca">
+      <img class="marca-icone" src="img/logo-simbolo.svg" alt="" width="40" height="40">
+      <div class="marca-texto">
+        <h1>CloudForge</h1>
+        <span class="selo-bonus">BÔNUS</span>
+      </div>
+    </div>
+
+    <div class="modo-pill" id="modo-pill" data-modo="conectando" role="status" aria-live="polite">
+      <i class="modo-ponto" aria-hidden="true"></i>
+      <span id="modo-texto">CONECTANDO</span>
+    </div>
+
+    <button type="button" class="btn-auto" id="btn-auto" aria-pressed="false" title="Rodar os 9 testes em sequência, passo a passo (tecla A)">
+      <i class="auto-dot" aria-hidden="true"></i>
+      <span>Automático</span>
+      <kbd>A</kbd>
+    </button>
+
+    <div class="velocidade" role="group" aria-label="Velocidade da animação">
+      <button type="button" class="btn-vel" data-vel="lento" aria-pressed="true">Lento</button>
+      <button type="button" class="btn-vel" data-vel="normal" aria-pressed="false">Normal</button>
+      <button type="button" class="btn-vel" data-vel="rapido" aria-pressed="false">Rápido</button>
+    </div>
+
+    <span class="fila-pill" id="fila-pill" hidden title="Eventos reais aguardando reprodução cadenciada">fila: 0</span>
+
+    <div class="placar" aria-label="Contadores da sessão">
+      <div class="metrica" data-tipo="enviadas">
+        <b id="cnt-enviadas">0</b>
+        <span>enviadas</span>
+      </div>
+      <div class="metrica" data-tipo="respondidas">
+        <b id="cnt-respondidas">0</b>
+        <span>respondidas</span>
+      </div>
+      <div class="metrica" data-tipo="puladas" title="Servidores pulados pelo Health Check">
+        <b id="cnt-puladas">0</b>
+        <span>puladas</span>
+      </div>
+      <div class="metrica" data-tipo="falhas">
+        <b id="cnt-falhas">0</b>
+        <span>falhas</span>
+      </div>
+    </div>
+
+    <div class="topo-acoes">
+      <a class="btn-slides" id="btn-slides" href="apresentacao.html#bonus">
+        Voltar aos slides <kbd>S</kbd>
+      </a>
+    </div>
+  </header>
+
+  <!-- ======================================================== BARRA DE AÇÕES -->
+  <section class="comandos" aria-label="Ações e cenários">
+    <div class="linha-acoes">
+      <div class="campo-grupo">
+        <label class="campo-rotulo" for="sel-tipo">TIPO</label>
+        <select id="sel-tipo" aria-label="Tipo de tarefa">
+          <option value="CALCULO">CALCULO</option>
+          <option value="PROCESSAMENTO_DADOS">PROCESSAMENTO_DADOS</option>
+          <option value="HASH">HASH</option>
+        </select>
+      </div>
+
+      <div class="campo-grupo campo-entrada">
+        <label class="campo-rotulo" for="inp-entrada">ENTRADA</label>
+        <input id="inp-entrada" type="text" value="5" spellcheck="false" autocomplete="off" aria-label="Entrada da tarefa">
+      </div>
+
+      <div class="divisoria" aria-hidden="true"></div>
+
+      <div class="grupo-botoes" role="group" aria-label="Ações do cliente gRPC">
+        <button type="button" class="btn-acao primaria" data-acao="enviar">
+          <kbd>1</kbd><span>Enviar 1</span>
+        </button>
+        <button type="button" class="btn-acao" data-acao="rr6">
+          <kbd>2</kbd><span>Alternar 6</span>
+        </button>
+        <button type="button" class="btn-acao" data-acao="conc20">
+          <kbd>3</kbd><span>Concorrência (20)</span>
+        </button>
+        <button type="button" class="btn-acao" data-acao="estado">
+          <kbd>4</kbd><span>Ver estado</span>
+        </button>
+        <button type="button" class="btn-acao" data-acao="global">
+          <kbd>5</kbd><span>Histórico global</span>
+        </button>
+        <button type="button" class="btn-acao" data-acao="atualizar">
+          <kbd>6</kbd><span>Atualizar lista</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="linha-cenarios">
+      <span class="cenarios-rotulo" id="cenarios-rotulo">TESTES</span>
+
+      <div class="grupo-testes" role="group" aria-label="Testes do enunciado">
+        <button type="button" class="btn-teste" data-teste="0"><b>1</b>Registro</button>
+        <button type="button" class="btn-teste" data-teste="1"><b>2</b>Descoberta</button>
+        <button type="button" class="btn-teste" data-teste="2"><b>3</b>Round Robin</button>
+        <button type="button" class="btn-teste" data-teste="3"><b>4</b>NOT_SERVING</button>
+        <button type="button" class="btn-teste" data-teste="4"><b>5</b>Queda</button>
+        <button type="button" class="btn-teste" data-teste="5"><b>6</b>Nenhum saudável</button>
+        <button type="button" class="btn-teste" data-teste="6"><b>7</b>Deadline</button>
+        <button type="button" class="btn-teste" data-teste="7"><b>8</b>Concorrência</button>
+        <button type="button" class="btn-teste" data-teste="8"><b>9</b>Local × global</button>
+      </div>
+
+      <div class="grupo-cenarios" role="group" aria-label="Cenários de demonstração" hidden>
+        <button type="button" class="btn-cenario" data-cenario="not_serving">
+          <i class="cen-dot" aria-hidden="true"></i>
+          <span>NOT_SERVING</span>
+          <small class="cen-estado" id="cen-est-not_serving"></small>
+        </button>
+        <button type="button" class="btn-cenario" data-cenario="queda">
+          <i class="cen-dot" aria-hidden="true"></i>
+          <span>Queda</span>
+          <small class="cen-estado" id="cen-est-queda"></small>
+        </button>
+        <button type="button" class="btn-cenario" data-cenario="deadline">
+          <i class="cen-dot" aria-hidden="true"></i>
+          <span>Deadline</span>
+          <small class="cen-estado" id="cen-est-deadline"></small>
+        </button>
+        <button type="button" class="btn-cenario" data-cenario="nenhum">
+          <i class="cen-dot" aria-hidden="true"></i>
+          <span>Nenhum saudável</span>
+          <small class="cen-estado" id="cen-est-nenhum"></small>
+        </button>
+      </div>
+
+      <div class="cenarios-extra" hidden>
+        <button type="button" class="btn-reset" id="btn-normalizar" hidden>Normalizar servidores</button>
+        <span class="cenarios-dica" id="cenarios-dica">Clique em um cenário para alternar o estado simulado</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================== MAPA -->
+  <main class="mapa" id="mapa" aria-label="Mapa de processos e chamadas gRPC">
+    <!-- Camada inferior: fios, setas e selos numerados -->
+    <svg id="svg-fios" viewBox="0 0 1440 858" aria-hidden="true"></svg>
+
+    <!-- Nós da arquitetura -->
+    <div id="nos-camada">
+
+      <!-- ServicoNomes :50050 -->
+      <article class="no no-nomes" id="no-nomes" data-no="nomes" tabindex="0" role="button" aria-label="ServicoNomes porta 50050">
+        <div class="no-nomes-esq">
+          <span class="loc">SERVIÇO DE NOMES · :50050</span>
+          <div class="no-titulo-linha">
+            <h2>ServicoNomes</h2>
+            <span class="status-tag" id="nomes-status" data-estado="SERVING">NO AR</span>
+          </div>
+          <p class="no-sub">NomesService · Registrar / Listar</p>
+        </div>
+        <div class="no-nomes-dir">
+          <span class="mini-rotulo">INSTÂNCIAS NO MAPA</span>
+          <div class="nomes-chips" id="nomes-chips">
+            <span class="chip-inst" data-id="srv-50051">srv-50051</span>
+            <span class="chip-inst" data-id="srv-50052">srv-50052</span>
+            <span class="chip-inst bonus" data-id="historico">historico</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Cliente -->
+      <article class="no no-cliente" id="no-cliente" data-no="cliente" tabindex="0" role="button" aria-label="Cliente gRPC com rodízio">
+        <div class="no-cabeca">
+          <div>
+            <span class="loc">CLIENTE gRPC</span>
+            <h2>Cliente</h2>
+          </div>
+          <span class="tag-origem" id="cliente-origem">PontePainel</span>
+        </div>
+
+        <div class="rodizio-box">
+          <span class="mini-rotulo">PONTEIRO DO RODÍZIO</span>
+          <div class="rodizio-atual">
+            <span class="rodizio-lbl">próximo:</span>
+            <strong id="rr-proximo">srv-50051</strong>
+          </div>
+          <div class="rodizio-slots" id="rr-slots">
+            <div class="rr-slot ativo" data-idx="0"><small>[0]</small><span>srv-50051</span></div>
+            <div class="rr-slot" data-idx="1"><small>[1]</small><span>srv-50052</span></div>
+          </div>
+        </div>
+
+        <div class="sync-chip" id="sync-chip" title="Região crítica curta: só o avanço do índice">
+          <code>avancarIndice()</code>
+          <span class="sync-badge">synchronized</span>
+        </div>
+
+        <div class="cliente-regras">
+          <div class="regra-item">
+            <span class="mini-rotulo">HEALTH CHECK</span>
+            <strong>2 s · fora do lock</strong>
+          </div>
+          <div class="regra-item">
+            <span class="mini-rotulo">DEADLINE TAREFA</span>
+            <strong>3 s · por envio</strong>
+          </div>
+        </div>
+
+        <div class="cliente-ultimo" id="cliente-ultimo">
+          <span class="mini-rotulo">ÚLTIMA AÇÃO</span>
+          <p id="cliente-ultimo-txt">Aguardando envio de tarefa</p>
+        </div>
+      </article>
+
+      <!-- Servidor 1: srv-50051 -->
+      <article class="no no-servidor" id="no-srv-0" data-no="srv-0" data-srv-id="srv-50051" data-saude="SERVING" tabindex="0" role="button" aria-label="Servidor srv-50051">
+        <div class="srv-topo">
+          <div>
+            <span class="loc" id="srv-0-loc">INSTÂNCIA gRPC · :50051</span>
+            <h2 id="srv-0-nome">srv-50051</h2>
+          </div>
+          <div class="srv-badges">
+            <span class="atraso-tag" id="srv-0-atraso" hidden>ATRASO 5 s</span>
+            <span class="status-tag" id="srv-0-saude" data-estado="SERVING">SERVING</span>
+          </div>
+        </div>
+
+        <div class="srv-meio">
+          <div class="srv-total-col">
+            <b class="big-num" id="srv-0-total">0</b>
+            <span class="big-lbl">total processado</span>
+          </div>
+          <div class="srv-ultima-col">
+            <span class="mini-rotulo">ÚLTIMA TAREFA</span>
+            <p class="srv-ultima" id="srv-0-ultima">nenhuma ainda</p>
+            <p class="srv-detalhe" id="srv-0-detalhe">aguardando requisição</p>
+          </div>
+        </div>
+
+        <div class="srv-tira-bloco">
+          <div class="srv-tira-topo">
+            <span class="mini-rotulo">ÚLTIMOS NÚMEROS RECEBIDOS</span>
+            <span class="mini-code">registrarTarefa() sync</span>
+          </div>
+          <div class="srv-tira" id="srv-0-tira">
+            <span class="tira-vazia">sem tarefas nesta sessão</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Servidor 2: srv-50052 -->
+      <article class="no no-servidor" id="no-srv-1" data-no="srv-1" data-srv-id="srv-50052" data-saude="SERVING" tabindex="0" role="button" aria-label="Servidor srv-50052">
+        <div class="srv-topo">
+          <div>
+            <span class="loc" id="srv-1-loc">INSTÂNCIA gRPC · :50052</span>
+            <h2 id="srv-1-nome">srv-50052</h2>
+          </div>
+          <div class="srv-badges">
+            <span class="atraso-tag" id="srv-1-atraso" hidden>ATRASO 5 s</span>
+            <span class="status-tag" id="srv-1-saude" data-estado="SERVING">SERVING</span>
+          </div>
+        </div>
+
+        <div class="srv-meio">
+          <div class="srv-total-col">
+            <b class="big-num" id="srv-1-total">0</b>
+            <span class="big-lbl">total processado</span>
+          </div>
+          <div class="srv-ultima-col">
+            <span class="mini-rotulo">ÚLTIMA TAREFA</span>
+            <p class="srv-ultima" id="srv-1-ultima">nenhuma ainda</p>
+            <p class="srv-detalhe" id="srv-1-detalhe">aguardando requisição</p>
+          </div>
+        </div>
+
+        <div class="srv-tira-bloco">
+          <div class="srv-tira-topo">
+            <span class="mini-rotulo">ÚLTIMOS NÚMEROS RECEBIDOS</span>
+            <span class="mini-code">registrarTarefa() sync</span>
+          </div>
+          <div class="srv-tira" id="srv-1-tira">
+            <span class="tira-vazia">sem tarefas nesta sessão</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ServicoHistorico :50060 (Bônus, tracejado) -->
+      <article class="no no-historico" id="no-historico" data-no="historico" data-estado="SERVING" tabindex="0" role="button" aria-label="ServicoHistorico porta 50060 bônus">
+        <div class="hist-topo">
+          <span class="tag-bonus-card">BÔNUS</span>
+          <span class="status-tag" id="hist-status" data-estado="SERVING">NO AR</span>
+        </div>
+
+        <div class="hist-cabeca">
+          <span class="loc">HISTÓRICO GLOBAL · :50060</span>
+          <h2>ServicoHistorico</h2>
+        </div>
+
+        <div class="hist-total">
+          <b class="big-num" id="hist-total">0</b>
+          <span class="big-lbl">total global</span>
+        </div>
+
+        <div class="hist-ultima-box">
+          <span class="mini-rotulo">ÚLTIMO REGISTRO GLOBAL</span>
+          <p id="hist-ultima">nenhum ainda</p>
+        </div>
+
+        <p class="hist-nota">Numeração única fora das instâncias · se cair, a tarefa não falha.</p>
+      </article>
+
+    </div>
+
+    <!-- Camada superior: pontos animados em voo -->
+    <svg id="svg-pacotes" viewBox="0 0 1440 858" aria-hidden="true"></svg>
+  </main>
+
+  <!-- ========================================================= BARRA LATERAL -->
+  <aside class="lateral" aria-label="Explicação guiada e registro de eventos">
+    <!-- Barra de controle do modo automático (visível só quando Automático está ligado) -->
+    <section class="auto-barra" id="auto-barra" hidden aria-label="Controles do modo automático">
+      <div class="auto-barra-topo">
+        <span class="auto-badge">MODO AUTOMÁTICO</span>
+        <span class="auto-status" id="auto-status">executando</span>
+      </div>
+      <div class="auto-controles">
+        <button type="button" class="btn-auto-ctrl primaria" id="btn-auto-pausa">
+          <span id="auto-pausa-txt">Pausar</span> <kbd>Espaço</kbd>
+        </button>
+        <button type="button" class="btn-auto-ctrl" id="btn-auto-proximo">
+          <span id="auto-prox-txt">Próximo</span> <kbd>→</kbd>
+        </button>
+        <button type="button" class="btn-auto-ctrl sair" id="btn-auto-parar">
+          Parar <kbd>Esc</kbd>
+        </button>
+      </div>
+    </section>
+
+    <section class="guia" id="guia" data-cor="indigo">
+      <div class="guia-topo">
+        <span class="guia-passo" id="guia-passo">Passo 2 de 4</span>
+        <div class="guia-trilha" id="guia-trilha" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+
+      <h2 id="guia-titulo">Pronto para observar o gRPC</h2>
+      <p class="guia-texto" id="guia-texto">
+        Cada ponto no mapa responde a um evento real do fluxo: Health Check antes do envio, escolha em rodízio e registro sincronizado nas instâncias.
+      </p>
+
+      <div class="guia-observar" id="guia-observar" hidden>
+        <span class="guia-chave">OBSERVAR</span>
+        <p id="guia-observar-txt"></p>
+      </div>
+
+      <div class="guia-meta">
+        <div class="guia-linha">
+          <span class="guia-chave">CONCEITO</span>
+          <strong id="guia-conceito">Descoberta + Round Robin com Health Check</strong>
+        </div>
+        <div class="guia-linha">
+          <span class="guia-chave">CÓDIGO</span>
+          <code id="guia-codigo">TelaCliente.escolherServidor · Health.Check fora do bloqueio</code>
+        </div>
+      </div>
+
+      <div class="guia-comando" id="guia-comando" hidden>
+        <div class="cmd-topo">
+          <span class="cmd-rotulo" id="cmd-rotulo">COMANDO NO CONSOLE DO SERVIDOR</span>
+          <button type="button" class="cmd-fechar" id="cmd-fechar" aria-label="Fechar instrução">×</button>
+        </div>
+        <p class="cmd-texto" id="cmd-texto"></p>
+        <p class="cmd-voltar" id="cmd-voltar"></p>
+        <div class="cmd-acoes" id="cmd-acoes" hidden>
+          <button type="button" class="btn-cmd-ok" id="btn-cmd-confirmar">Já digitei, testar</button>
+          <button type="button" class="btn-cmd-pular" id="btn-cmd-pular">Pular etapa</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="faixa" aria-label="Sequência do rodízio">
+      <div class="faixa-topo"><h3>SEQUÊNCIA DO RODÍZIO</h3><span id="faixa-resumo">nenhum pedido ainda</span></div>
+      <div class="faixa-lista" id="faixa-lista"></div>
+    </section>
+
+    <section class="registro">
+      <div class="registro-topo">
+        <h3>REGISTRO DE EVENTOS</h3>
+        <div class="registro-controles">
+          <span class="registro-qtd" id="log-qtd">0 linhas</span>
+          <button type="button" class="btn-limpar" id="btn-limpar">Limpar</button>
+        </div>
+      </div>
+      <div class="registro-legenda" aria-hidden="true">
+        <span><i class="lg-v"></i>resposta</span>
+        <span><i class="lg-a"></i>pulou</span>
+        <span><i class="lg-r"></i>falha</span>
+        <span><i class="lg-b"></i>estado</span>
+      </div>
+      <ol class="log-lista" id="log-lista" aria-live="polite">
+        <li class="log-vazio">Aguardando eventos da ponte ou do simulador...</li>
+      </ol>
+    </section>
+  </aside>
+
+  <!-- ================================================================ RODAPÉ -->
+  <footer class="rodape">
+    <div class="rodape-bonus">
+      <i class="marca-quad" aria-hidden="true"></i>
+      <span>Bônus da apresentação · não faz parte do projeto entregue</span>
+    </div>
+    <div class="rodape-atalhos">
+      <span><kbd>A</kbd> automático</span>
+      <span><kbd>1</kbd>–<kbd>6</kbd> ações</span>
+      <span><kbd>S</kbd> / <kbd>Esc</kbd> slides</span>
+      <span><kbd>F</kbd> tela cheia</span>
+      <span class="rodape-grupo">Jonas Gabriel, Lucas, Luis · SPD · CEULP/ULBRA</span>
+    </div>
+  </footer>
+
+</div>
+
+<script src="painel.js"></script>
+</body>
+</html>

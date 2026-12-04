@@ -4,3 +4,5 @@ target/
 PROMPT-INICIAL.md
 .idea/
 nbproject/private/
+__pycache__/
+apresentacao/*.pdf

@@ -15,6 +15,8 @@ Processamento distribuído em nuvem: duas instâncias do mesmo servidor, um serv
 
 </div>
 
+**[Ver o painel online](https://jonasssgabriel.github.io/CloudForge/painel.html)** · [slides](https://jonasssgabriel.github.io/CloudForge/apresentacao.html)
+
 ![Cliente do CloudForge fazendo o rodízio](docs/img/rodizio.png)
 
 ## A ideia
@@ -50,6 +52,37 @@ ServidorCloudForge ───────────────> ServicoNomes <
 [`docs/CloudForge-Estudo.pdf`](docs/CloudForge-Estudo.pdf) explica todo o código e o porquê de cada decisão, com os prints dos testes.
 
 A versão anterior do projeto (interface completa, antes do escopo de 27/11) está guardada no branch [`versao-anterior`](../../tree/versao-anterior) e na tag `v1-versao-anterior`.
+
+## Apresentação e painel ao vivo
+
+> **Online:** [jonasssgabriel.github.io/CloudForge](https://jonasssgabriel.github.io/CloudForge/) · [painel](https://jonasssgabriel.github.io/CloudForge/painel.html) · [slides](https://jonasssgabriel.github.io/CloudForge/apresentacao.html)
+
+Tudo da apresentação de 04/12 está na pasta [`apresentacao/`](apresentacao). Nada nela altera os quatro projetos entregues.
+
+![Painel ao vivo depois do teste Round Robin](docs/img/painel.png)
+
+| Arquivo | O que é |
+|---|---|
+| `apresentacao.html` | 13 slides em HTML (1920×1080). ← → navega, **F** tela cheia, **M** menu, **P** abre o painel |
+| `painel.html` | painel que mostra o rodízio acontecendo: mapa dos processos, uma bolinha para cada chamada gRPC, cartões das instâncias e a sequência 51, 52, 51... |
+| `ponte/` | **PontePainel**: mais um cliente gRPC (mesma lógica de rodízio e Health Check do `TelaCliente`) que manda cada passo para o painel por SSE em `localhost:8090` |
+| `iniciar-painel.bat` | compila e liga a ponte e abre o painel no navegador |
+
+| Quem | Slides | Assunto |
+|---|---|---|
+| Jonas | 1 a 4 | a ideia, a arquitetura e os três papéis (onde, quais, para qual) |
+| Lucas | 5 a 8 | Round Robin, código do rodízio, servidor (Health e região crítica), estado local × global |
+| Luis | 9 a 12 | prazo, falhas, os 9 testes e o painel bônus |
+| Todos | 13 | encerramento e perguntas |
+
+### Dois modos do painel
+
+| Modo | Quando | O que mostra |
+|---|---|---|
+| **AO VIVO** | com `ServicoNomes`, `ServicoHistorico` e os dois servidores rodando, abrir `iniciar-painel.bat` | chamadas gRPC reais; os comandos `health off`, `atraso 5000` etc. digitados no console aparecem no painel |
+| **SIMULADO** | no GitHub Pages ou abrindo `painel.html` direto do disco | um modelo local com as mesmas regras (rodízio, Health, deadline de 3 s, números por instância e global), para estudar sem subir nada |
+
+Os eventos reais chegam em milissegundos; o painel os coloca numa fila e mostra no ritmo escolhido (**Lento**, **Normal**, **Rápido**). A barra **TESTES** tem um botão para cada teste do enunciado (Registro, Descoberta, Round Robin, NOT_SERVING, Queda, Nenhum saudável, Deadline, Concorrência, Local × global), com a explicação e o lugar no código na lateral. **A** roda os 9 em sequência (Espaço pausa, → pula, Esc para); **S** volta aos slides.
 
 ## Pré-requisitos
 
@@ -120,7 +153,7 @@ Digite na aba de saída do servidor, no NetBeans, e tecle Enter.
 
 Feche a tela do cliente e clique no quadrado vermelho de cada aba de saída.
 
-## Roteiro da demonstração
+## Testes da demonstração
 
 | Teste | Como mostrar | O que aparece |
 |---|---|---|

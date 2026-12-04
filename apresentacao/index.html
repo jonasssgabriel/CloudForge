@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudForge · apresentação e painel</title>
+<link rel="icon" href="img/logo-simbolo.svg"><link rel="stylesheet" href="fontes.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#111214;color:#F2F1EC;font:16px/1.55 'DM Sans',Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:48px 24px}
+main{max-width:980px;width:100%}.topo{display:flex;align-items:center;gap:18px}.topo img{width:64px;height:64px}
+h1{font:800 64px/1 'Bricolage Grotesque',Arial,sans-serif;letter-spacing:-2px;margin:0}h1 span{color:#8E9AF5}
+p.sub{color:#B9B7AE;max-width:640px;margin:18px 0 40px;font-size:18px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+a.card{display:block;text-decoration:none;color:inherit;background:#1B1D21;border:1px solid #2C2F36;border-radius:14px;padding:26px;transition:transform .18s ease,border-color .18s ease}
+a.card:hover{transform:translateY(-3px);border-color:#4F5FD6}
+.card small{font:600 12px 'JetBrains Mono',monospace;color:#8E9AF5;letter-spacing:.06em;text-transform:uppercase}
+.card h2{font:700 24px/1.2 'Bricolage Grotesque',Arial,sans-serif;margin:8px 0 8px}.card p{margin:0;color:#B9B7AE;font-size:15px}
+.card.destaque{background:#4F5FD6;border-color:#4F5FD6}.card.destaque small,.card.destaque p{color:#E4E7FF}
+footer{margin-top:40px;color:#7D7B74;font-size:14px}footer a{color:#8E9AF5}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}}
+</style></head><body><main>
+<div class="topo"><img src="img/logo-simbolo.svg" alt=""><h1>Cloud<span>Forge</span></h1></div>
+<p class="sub">Serviço distribuído com gRPC: o cliente é o balanceador de carga e desvia de quem não está saudável. Apresentação de Sistemas Paralelos e Distribuídos, 04/12/2026.</p>
+<div class="grade">
+ <a class="card destaque" href="painel.html"><small>Painel · simulado</small><h2>Ver o rodízio acontecendo</h2><p>Os 9 testes do enunciado animados passo a passo. Tecla A roda tudo no modo automático.</p></a>
+ <a class="card" href="apresentacao.html"><small>Slides</small><h2>Apresentação</h2><p>13 slides. ← → navega, F tela cheia, N notas, P abre o painel.</p></a>
+</div>
+<footer>Jonas Gabriel · Lucas · Luis &nbsp;·&nbsp; <a href="https://github.com/jonasssgabriel/CloudForge">código no GitHub</a></footer>
+</main></body></html>

@@ -42,9 +42,9 @@ Ferramenta usada: Claude Code, com outros agentes orquestrados via Orca (subagen
 
 **O que foi pedido:** uma GUI do cliente em tema claro, com aparência cuidada e animações que mostrem o que o sistema está fazendo.
 
-**O que foi feito:** a GUI Swing (`ClienteGUI`, `TelaCloudForge`, `PainelTopologia`, `PainelInstancias`, `PainelRodizio`, `PainelLog`, `TemaCloudForge`) com tema claro próprio, topologia animada (nomes, instâncias e cliente), cartões das instâncias com a saúde e um botão que executa um roteiro de demonstração automático (`rr 6` e depois concorrência 50). Ela usa o mesmo `ClienteCore` do console, então o round-robin e o Health Check são os mesmos.
+**O que foi feito:** a GUI Swing (`ClienteGUI`, `TelaCloudForge`, `PainelTopologia`, `PainelInstancias`, `PainelRodizio`, `PainelLog`, `TemaCloudForge`) com tema claro próprio, topologia animada (nomes, instâncias e cliente), cartões das instâncias com a saúde e um botão que executa uma demonstração automática (`rr 6` e depois concorrência 50). Ela usa o mesmo `ClienteCore` do console, então o round-robin e o Health Check são os mesmos.
 
-**O que o grupo aceitou/mudou:** o console continua disponível e é o que usamos para o roteiro dos 9 testes. A GUI é um complemento para mostrar o rodízio e a saúde ao vivo.
+**O que o grupo aceitou/mudou:** o console continua disponível e é o que usamos para os 9 testes. A GUI é um complemento para mostrar o rodízio e a saúde ao vivo.
 
 ## Prompt 4: conferir a conformidade com o PDF
 
@@ -52,7 +52,7 @@ Ferramenta usada: Claude Code, com outros agentes orquestrados via Orca (subagen
 
 **O que foi pedido:** ler o enunciado (seções 2, 3, 4, 6 e 7) e conferir cada item com o código real.
 
-**O que a IA fez:** leu os `.java` reais, montou no `README.md` a tabela de conformidade com arquivo e método para cada item, a lista dos 9 testes do roteiro, e atualizou `docs/DECISOES.md` e `docs/EXPLICACAO-PARA-PROVA.md` com os mesmos apontamentos. As saídas completas dos testes ficam em `docs/EVIDENCIAS.md`, gerado à parte.
+**O que a IA fez:** leu os `.java` reais, montou no `README.md` a tabela de conformidade com arquivo e método para cada item, a lista dos 9 testes da demonstração, e atualizou `docs/DECISOES.md` e `docs/EXPLICACAO-PARA-PROVA.md` com os mesmos apontamentos. As saídas completas dos testes ficam em `docs/EVIDENCIAS.md`, gerado à parte.
 
 **O que o grupo aceitou/mudou:** conferimos por amostragem os métodos citados abrindo cada arquivo. Os resultados dos testes não foram copiados para o README, só resumidos.
 
@@ -69,7 +69,7 @@ Ferramenta usada: Claude Code, com outros agentes orquestrados via Orca (subagen
 
 | Agente (modelo) | Prompt, em resumo | O que foi aceito | O que foi mudado ou recusado |
 |---|---|---|---|
-| Codex (GPT-6 Astra) | Auditar o código contra o PDF, achar condições de corrida e falhas de borda, corrigir só o que fosse bug real e testar com processos reais | Contagem de uso dos canais no cliente, validação de entradas e de atraso/limite, ordem de encerramento do servidor, 15 perguntas difíceis e roteiro de 5 minutos | Foi pedido para não reescrever o que já funcionava; as correções ficaram pequenas e comentadas |
+| Codex (GPT-6 Astra) | Auditar o código contra o PDF, achar condições de corrida e falhas de borda, corrigir só o que fosse bug real e testar com processos reais | Contagem de uso dos canais no cliente, validação de entradas e de atraso/limite, ordem de encerramento do servidor, 15 perguntas difíceis e demonstração de 5 minutos | Foi pedido para não reescrever o que já funcionava; as correções ficaram pequenas e comentadas |
 | Codex (GPT-6.1 Sol) | Planejar o "momento uau" da tela mostrando os conceitos do trabalho, sem dado inventado | Trilha por requisição, barra de deadline, estado local por instância; apontou que a animação da concorrência usava ids e latências inventados | Cortados: botões que derrubam processos e redesenho total |
 | Antigravity (Gemini 4 Neon) | Polir a tela: colunas sem truncar, hierarquia, contraste, animações com um único Timer | Layout responsivo, sparklines, toasts, atalhos | Recusados: efeitos de brilho e elementos decorativos |
 | Antigravity (Gemini 4 Neon) | Criar `PainelEstadoLocal` e `PainelPrazo` como componentes isolados | Os dois painéis, depois integrados com eventos reais | Integração feita por um único agente, para evitar edição simultânea |
@@ -88,6 +88,18 @@ Ferramenta usada: Claude Code, com outros agentes orquestrados via Orca (subagen
 - Ajuste 4.3: `maven.compiler.release` 17 nos quatro `pom.xml`.
 - Seção 5: `HealthStatusManager` no servidor, comandos `health off` e `health on`, Round Robin no cliente com `avancarIndice` `synchronized` e `Health.Check` fora do bloqueio, mensagem quando nenhum servidor está saudável.
 - Seção 6 (bônus): novo projeto `ServicoHistorico`, registrado no serviço de nomes como `historico`, com número global gerado nele.
-- Executou o roteiro da seção 7 com processos reais (rodízio, NOT_SERVING e volta, queda, servidor que volta, nenhum saudável, deadline, 20 envios simultâneos sem número repetido, histórico global batendo com a soma das instâncias, histórico fora do ar).
+- Executou os testes da seção 7 com processos reais (rodízio, NOT_SERVING e volta, queda, servidor que volta, nenhum saudável, deadline, 20 envios simultâneos sem número repetido, histórico global batendo com a soma das instâncias, histórico fora do ar).
 
 **O que o grupo decidiu:** se o histórico global cair, a tarefa não falha e fica só no histórico local (sem nova tentativa, para não duplicar). O limite de tarefas simultâneas com `Semaphore`, opcional no documento, não foi feito.
+
+
+## Prompt 8: apresentação e painel (04/12)
+
+> Faça a apresentação dividida entre os três, um painel mostrando o rodízio ao vivo sem mexer no projeto Java.
+
+**O que a IA fez:**
+- Slides em HTML no estilo das apresentações anteriores do grupo, com o diagrama de componentes, trechos reais do código e os 9 testes.
+- Painel web e a ponte `PontePainel` (cliente gRPC separado, mesma lógica do `TelaCliente`); modo simulado para o GitHub Pages.
+
+**O que o grupo decidiu:** a demonstração oficial é o projeto no NetBeans; o painel é só bônus. Divisão: Jonas nos slides 1 a 4, Lucas nos 5 a 8, Luis nos 9 a 12.
+
