@@ -353,7 +353,7 @@ html.forja-on {
   pointer-events: none;
   background:
     radial-gradient(125% 95% at 50% 44%, transparent 48%, rgba(8, 9, 12, 0.68) 100%),
-    linear-gradient(to top, rgba(14, 15, 18, 0.88) 0%, rgba(14, 15, 18, 0.38) 22%, transparent 44%);
+    linear-gradient(to top, rgba(14, 15, 18, 0.88) 0%, rgba(14, 15, 18, 0.25) 22%, transparent 44%);
 }
 
 /* Bloco tipográfico central inferior — sincronizado com o impacto */
@@ -395,7 +395,7 @@ html.forja-on {
   font-style: normal;
   display: inline-block;
   opacity: 0;
-  color: #fff1d6;
+  color: #fff6ee;
   transform: translate3d(0, -0.55em, 0) scale(1.35);
   filter: blur(10px);
   will-change: transform, opacity, filter;
@@ -415,12 +415,12 @@ html.forja-on {
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
 }
 @keyframes forjaEsfria {
-  0% { color: #fff1d6; text-shadow: 0 0 18px rgba(255, 170, 60, 0.95), 0 0 46px rgba(214, 110, 20, 0.7); }
-  30% { color: #ffc46b; text-shadow: 0 0 14px rgba(255, 150, 40, 0.75), 0 0 34px rgba(200, 90, 10, 0.45); }
+  0% { color: #fff6ee; text-shadow: 0 0 16px rgba(255, 183, 152, 0.35), 0 0 30px rgba(203, 81, 55, 0.19); }
+  30% { color: #f7e8dc; text-shadow: 0 0 12px rgba(226, 128, 98, 0.22); }
   100% { color: #f2f1ec; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 }
 
-/* Régua com o losango âmbar (#B07A1A) da marca */
+/* Régua fina em papel com losango vazado */
 .forja-regua {
   display: flex;
   align-items: center;
@@ -431,7 +431,7 @@ html.forja-on {
 
 .forja-regua span {
   flex: 1;
-  height: 1.5px;
+  height: 1px;
   transform: scaleX(0);
   opacity: 0;
   transition:
@@ -441,20 +441,21 @@ html.forja-on {
 
 .forja-regua span:first-child {
   transform-origin: 100% 50%;
-  background: linear-gradient(90deg, transparent, rgba(176, 122, 26, 0.9));
+  background: linear-gradient(90deg, transparent, rgba(242, 241, 236, 0.34));
 }
 
 .forja-regua span:last-child {
   transform-origin: 0% 50%;
-  background: linear-gradient(90deg, rgba(176, 122, 26, 0.9), transparent);
+  background: linear-gradient(90deg, rgba(242, 241, 236, 0.34), transparent);
 }
 
 .forja-regua b {
   display: block;
-  width: 8px;
-  height: 8px;
-  background: #b07a1a;
-  transform: rotate(45deg) scale(0.3);
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1px solid rgba(242, 241, 236, 0.48);
+  transform: rotate(45deg) scale(0.75);
   opacity: 0;
   transition:
     transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.12s,
@@ -532,7 +533,7 @@ html.forja-on {
   bottom: -12%;
   left: 0;
   width: 2px;
-  background: linear-gradient(to bottom, #8e9af5 0%, #f2f1ec 38%, #b07a1a 72%, #f2f1ec 100%);
+  background: linear-gradient(to bottom, #8e9af5 0%, #f2f1ec 38%, #a4a6b4 72%, #f2f1ec 100%);
   opacity: 0;
   pointer-events: none;
   transform-origin: 50% 50%;
@@ -552,7 +553,18 @@ html.forja-on {
   }
 }
 
-/* Mesmo em movimento reduzido, a sequência continua tocando de forma suave */
+/* A abertura mantém a própria coreografia mesmo com movimento reduzido no sistema. */
+@media (prefers-reduced-motion: reduce) {
+  #forja .forja-txt.on .forja-marca { animation-duration: 1.1s !important; }
+  #forja .forja-txt.on .forja-l i { animation-duration: 0.5s, 1.6s !important; }
+  #forja .forja-regua span { transition-duration: 0.75s, 0.5s !important; }
+  #forja .forja-regua b { transition-duration: 0.55s, 0.4s !important; }
+  #forja .forja-sub span { transition-duration: 0.65s, 0.7s !important; }
+  #forja.espera .forja-dica {
+    animation-duration: 2.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
 
 </style>
 </head>
@@ -808,11 +820,14 @@ html.forja-on {
   var visivel=true; new IntersectionObserver(function(es){ visivel=es[0]?es[0].isIntersecting:true; }).observe(root);
   var ultimo=performance.now(), acum=0; st.t0=ultimo;
   // a corda só desce quando a abertura da bigorna termina
-  addEventListener('forja:fim',function(){ st.t0=performance.now(); st.s={a1:-.5,w1:0,a2:-.5,w2:0}; });
+  // segura o pêndulo parado no início enquanto a abertura está na tela; ele só começa
+  // quando o corte de saída começa a revelar a hero, e não reinicia no fim
+  function abertura(){ var ov=document.getElementById('forja'); return ov && !ov.dataset.fim && !ov.style.clipPath; }
 
   function quadro(now){
     requestAnimationFrame(quadro);
     var dtw=Math.min(.05,(now-ultimo)/1000); ultimo=now;
+    if(abertura()){ st.t0=now; st.s={a1:-.5,w1:0,a2:-.5,w2:0}; return; }
     var w=st.w,h=st.h,f=st.fit; if(!w||!h||!f||!visivel) return;
     var G=geo(w,h), L=G.L, p=G.p, cs=G.charm, s=st.s, t=(now-st.t0)/1000;
     // impulso: mantém o balanço só um pouco além da área do título
@@ -896,6 +911,6 @@ html.forja-on {
 </script>
 <script>
 </script>
-<script type="module" src="forja.js"></script>
+<script type="module" src="forja.js?v=22039"></script>
 </body>
 </html>
