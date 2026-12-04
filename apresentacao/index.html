@@ -259,6 +259,16 @@ footer small{color:var(--mut2);font-size:13px}
 .topnav.oculta{animation:none;opacity:0;visibility:hidden;transform:translate(-50%,-18px)}
 .topnav{transition:opacity .35s,visibility .35s,transform .45s var(--ease)}
 @media(max-width:1020px){#inicio{height:100svh;min-height:560px}}
+/* profundidade: bigorna fantasma no fundo, luz que segue a logo e sombra no chão */
+.pwh-deep{position:absolute;inset:0;pointer-events:none;overflow:hidden;perspective:1100px;perspective-origin:50% 30%}
+.pwh-luz{position:absolute;inset:0;background:radial-gradient(42cqw 36cqh at var(--sx,50%) var(--sy,66%),rgba(124,140,248,.17),rgba(124,140,248,0) 70%)}
+#pwh-L .pwh-luz{background:radial-gradient(42cqw 36cqh at var(--sx,50%) var(--sy,66%),rgba(79,95,214,.10),rgba(79,95,214,0) 70%)}
+.pwh-giro{position:absolute;left:50%;top:64%;width:min(56cqw,820px);transform-style:preserve-3d;transform:translate(-50%,-50%) translateX(var(--tx,0)) rotateY(var(--ry,0deg)) rotateZ(var(--rz,0deg));transform-origin:50% -60%}
+.pwh-bigorna{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.13}
+#pwh-L .pwh-bigorna{opacity:.10}
+.pwh-bigorna path{vector-effect:non-scaling-stroke}
+.pwh-chao{position:absolute;left:var(--cx,50%);bottom:7%;width:min(60cqw,820px);height:9cqh;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+#pwh-L .pwh-chao{background:radial-gradient(50% 50% at 50% 50%,rgba(20,23,36,.16),rgba(20,23,36,0) 70%)}
 </style>
 </head>
 <body>
@@ -451,7 +461,7 @@ footer small{color:var(--mut2);font-size:13px}
   var GHI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg>';
 
   // ---------- física (ângulos em radianos a partir da vertical; + = para a direita) ----------
-  var SW={g:4.6,l1:1,l2:.08,m1:1.5,m2:1,c1:.2,c2:3,hand:70,lagMax:1.05,stop:900,dt:1/240};
+  var SW={g:4.6,l1:1,l2:.08,m1:1.5,m2:1.8,c1:.2,c2:4.2,hand:70,lagMax:1.05,stop:900,dt:1/240};
   function swingAcc(s,torque){
     var g=SW.g,l1=SW.l1,l2=SW.l2,m1=SW.m1,m2=SW.m2,d=s.a1-s.a2,den=2*m1+m2-m2*Math.cos(2*d);
     var a1=(-g*(2*m1+m2)*Math.sin(s.a1)-m2*g*Math.sin(s.a1-2*s.a2)-2*Math.sin(d)*m2*(s.w2*s.w2*l2+s.w1*s.w1*l1*Math.cos(d)))/(l1*den);
@@ -490,7 +500,7 @@ footer small{color:var(--mut2);font-size:13px}
   function monta(el,clara){
     var bg=clara?BONE:INK, fg=clara?INK:BONE;
     el.style.background=bg; el.style.color=fg;
-    el.innerHTML='<div class="pwh-wash"></div>'+
+    el.innerHTML='<div class="pwh-deep" aria-hidden="true"><div class="pwh-luz"></div><div class="pwh-giro"><svg class="pwh-bigorna" viewBox="40 50 440 425"><path d="M 110 464 A 66 66 0 1 1 144.84 341.94 A 71 71 0 0 1 264.05 337.12 A 68 68 0 0 1 375.48 348.03 A 62 62 0 1 1 406 464 L 110 464 Z"/><path d="M 54.5 152 L 416 152 A 10 10 0 0 1 426 162 L 426 188 A 10 10 0 0 1 416 198 L 374 198 C 338 198 326 216 326 248 C 326 272 356.01 273.73 370.87 287.11 A 11 11 0 0 1 358.18 304.91 A 87 87 0 0 0 265.3 310.3 A 90 90 0 0 0 163.75 298.53 A 11 11 0 0 1 151.22 280.65 C 166.09 267.27 204 272 204 248 C 204 206 129.2 199.85 51.32 168.38 A 8.5 8.5 0 0 1 54.5 152 Z"/><path d="M 287.95 67.42 L 316.58 96.05 A 2.76 2.76 0 0 1 316.58 99.95 L 287.95 128.58 A 2.76 2.76 0 0 1 284.05 128.58 L 255.42 99.95 A 2.76 2.76 0 0 1 255.42 96.05 L 284.05 67.42 A 2.76 2.76 0 0 1 287.95 67.42 Z"/></svg></div><div class="pwh-chao"></div></div>'+'<div class="pwh-wash"></div>'+
       '<header class="pwh-bar pwh-fade"><a class="pwh-logo" href="#inicio"><img src="img/'+(clara?'logo-simbolo.svg':'logo-mono-branco.svg')+'" alt="">CloudForge</a>'+
       '<nav aria-label="Principal"><ul class="pwh-links"><li><a href="#papeis">Como funciona</a></li><li><a href="painel.html">Painel</a></li><li><a href="apresentacao.html">Slides</a></li><li><a href="'+GH+'">Código</a></li></ul></nav>'+
       '<a class="pwh-tool" href="'+GH+'" aria-label="GitHub">'+GHI+'<span class="pwh-tool-label">GitHub</span></a></header>'+
@@ -504,7 +514,7 @@ footer small{color:var(--mut2);font-size:13px}
   var box=document.getElementById('pwh-box'), charm=document.getElementById('pwh-charm'), sr=document.getElementById('pwh-sr');
 
   var st={s:{a1:-.5,w1:0,a2:-.5,w2:0},faces:{L:0,R:0},armed:{L:false,R:false},w:0,h:0,fit:null,drag:null,lastUser:-1e9,t0:0,
-          reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,hover:null};
+          peso:0,pesoV:0,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,hover:null};
 
   function escreve(h,lista,idx,tam){
     h.style.fontSize=tam.toFixed(2)+'px';
@@ -569,6 +579,15 @@ footer small{color:var(--mut2);font-size:13px}
       ln.setAttribute('x2',(rx+x[1]).toFixed(2)); ln.setAttribute('y2',(ry+x[2]).toFixed(2)); });
     box.style.transform='translate('+(rx-cs/2).toFixed(2)+'px,'+(ry-cs*.012).toFixed(2)+'px)';
     charm.style.transform='rotate('+(-s.a2).toFixed(5)+'rad)';
+    // o fundo segue o pêndulo com atraso, como uma massa pesada presa a uma mola
+    st.pesoV+=((a-st.peso)*9-st.pesoV*2.4)*dtw; st.peso+=st.pesoV*dtw;
+    var k=st.reduced?0:st.peso;
+    root.style.setProperty('--rz',(-k*9).toFixed(3)+'deg');
+    root.style.setProperty('--ry',(k*28).toFixed(3)+'deg');
+    root.style.setProperty('--tx',(-k*7).toFixed(3)+'cqw');
+    root.style.setProperty('--sx',rx.toFixed(1)+'px');
+    root.style.setProperty('--sy',ry.toFixed(1)+'px');
+    root.style.setProperty('--cx',(50+k*-22).toFixed(2)+'%');
   }
   requestAnimationFrame(quadro);
 
