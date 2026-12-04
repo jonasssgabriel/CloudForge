@@ -269,47 +269,46 @@ footer small{color:var(--mut2);font-size:13px}
 .pwh-bigorna path{vector-effect:non-scaling-stroke}
 .pwh-chao{position:absolute;left:var(--cx,50%);bottom:7%;width:min(60cqw,820px);height:9cqh;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
 #pwh-L .pwh-chao{background:radial-gradient(50% 50% at 50% 50%,rgba(20,23,36,.16),rgba(20,23,36,0) 70%)}
-/* ---------------- CÓDIGO: listagem impressa com anotações na margem ---------------- */
-main>section#codigo{background:var(--paper);color:var(--ink);border-top:0}
-#codigo .wrap{padding-top:120px;padding-bottom:120px}
+/* ---------------- rótulo comum ---------------- */
 .lst-rot{display:block;font:700 12px/1 'DM Sans',sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.7}
-.lst-tit{margin-top:22px;font:800 clamp(52px,7.4vw,120px)/.88 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;text-transform:uppercase}
-.lst-meta{display:flex;align-items:center;gap:28px;margin-top:64px;padding:14px 0;border-top:1.5px solid currentColor;border-bottom:1px solid #14172426;font:500 12.5px 'JetBrains Mono',monospace}
-.lst-meta span:nth-child(2){opacity:.55}
-.lst-meta button{margin-left:auto;background:none;border:0;padding:4px 0;color:inherit;font:700 12px 'DM Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;background-image:linear-gradient(currentColor,currentColor);background-size:0 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .3s}
-.lst-meta button:hover{background-size:100% 1px}
-.lst-meta button.ok{color:#2F7A55}
-.lst{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:40px;margin-top:8px}
-#codigo pre{margin:0;padding:14px 0;overflow-x:auto;font-size:12.2px;line-height:1.75;background:none;scrollbar-width:thin;scrollbar-color:#1417243d transparent}
-#codigo .ln{padding:0 12px 0 56px;border-left:0;transition:background .25s,opacity .25s}
-#codigo .ln::before{color:#14172459}
-#codigo .ln:hover{background:#1417240a}
-#codigo .ln.add{background:none}
-#codigo .ln.add::after{content:"";position:absolute;left:49px;top:4px;bottom:4px;width:2px;background:var(--ink);transform:scaleY(var(--m,0));transform-origin:50% 0;transition:transform .6s var(--ease)}
-#codigo .lst.in .ln.add{--m:1}
-#codigo .lst.foco .ln{opacity:.28}
-#codigo .lst.foco .ln.lit{opacity:1;background:#4f5fd614}
-#codigo .tk-kw{color:#141724;font-weight:600}#codigo .tk-ty{color:#2B3485}#codigo .tk-str{color:#2F7A55}#codigo .tk-fn{color:#4F5FD6}#codigo .tk-co{color:#8A877E;font-style:italic}
-.lst-notas{list-style:none;margin:0;padding:0;position:relative;counter-reset:nota}
-.lst-notas li{position:absolute;left:0;right:0;counter-increment:nota;padding-left:38px;font-size:14px;line-height:1.5;color:#3a3d48;cursor:default;transition:color .25s}
-.lst-notas li::before{content:counter(nota,decimal-leading-zero);position:absolute;left:0;top:1px;font:600 11.5px 'JetBrains Mono',monospace;color:var(--ink)}
-.lst-notas li::after{content:"";position:absolute;left:-48px;top:10px;width:40px;height:1px;background:currentColor;opacity:.35;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease),opacity .35s}
-.lst-notas li:hover{color:var(--ink)}
-.lst-notas li:hover::after{transform:scaleX(1);opacity:.8}
-.lst-notas b{color:var(--ink);font-weight:700}
-.lst-notas i{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12.5px}
-@media(max-width:1020px){.lst{grid-template-columns:1fr;gap:28px}.lst-notas li{position:static;margin-bottom:18px}.lst-notas li::after{display:none}}
+main>section#papeis,main>section#codigo,main>section#abrir{background:var(--ink);border-top:1px solid #F2F1EC1f}
+main>section#papeis{border-radius:0;box-shadow:none}
+main>section#fluxo{background:var(--paper);color:var(--ink);border-top:0}
+#papeis .wrap{padding-top:96px;padding-bottom:40px}
+
+/* ---------------- O QUE TEM DENTRO ---------------- */
+.pecas{list-style:none;margin:34px 0 0;padding:0;border-bottom:1px solid #F2F1EC33}
+.pecas li{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,330px);align-items:center;gap:24px;padding:16px 12px;border-top:1px solid #F2F1EC33}
+.pecas .n{font:600 12px 'JetBrains Mono',monospace;opacity:.6}
+.pecas .t{font:800 clamp(26px,3.2vw,46px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;text-transform:uppercase}
+.pecas .d{font-size:16px;opacity:.75}
+@media(max-width:900px){.pecas li{grid-template-columns:34px 1fr;gap:8px 14px}.pecas .d{grid-column:2}}
+
+/* ---------------- CAMINHO DE UMA TAREFA ---------------- */
+.trilha{list-style:none;margin:40px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 0;font:800 clamp(34px,5.2vw,78px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em;text-transform:uppercase}
+.trilha li{color:#14172433;transition:color .5s var(--ease)}
+.trilha li:not(:last-child)::after{content:"→";display:inline-block;margin:0 .32em;color:#14172433;font-weight:400}
+.trilha li.on{color:var(--ink)}
+
+/* ---------------- EM NÚMEROS ---------------- */
+.numeros{display:grid;grid-template-columns:repeat(4,1fr);margin:34px 0 0;border-top:1px solid #F2F1EC33}
+.numeros div{padding:28px 20px 0 0}
+.numeros div+div{padding-left:24px;border-left:1px solid #F2F1EC33}
+.numeros dt{font:800 clamp(56px,7vw,112px)/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em}
+.numeros dd{margin:14px 0 0;font-size:15px;opacity:.75}
+@media(max-width:900px){.numeros{grid-template-columns:1fr 1fr}.numeros div:nth-child(3){border-left:0;padding-left:0}}
 
 /* ---------------- VEJA FUNCIONANDO: linhas gigantes que invertem ---------------- */
-#abrir .wrap{padding-top:120px;padding-bottom:100px}
+#abrir .wrap{padding-top:70px;padding-bottom:100px}
 .destinos{list-style:none;margin:34px 0 0;padding:0;border-bottom:1px solid #F2F1EC33}
 .destinos li{border-top:1px solid #F2F1EC33}
-.destinos a{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,330px) 70px;align-items:center;gap:24px;padding:22px 12px;text-decoration:none;color:var(--paper);isolation:isolate;overflow:hidden;transition:color .45s var(--ease)}
-.destinos a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
+.destinos a{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,330px) 70px;align-items:center;gap:24px;padding:22px 12px;text-decoration:none;color:var(--paper);isolation:isolate;overflow:hidden;transition:color .8s var(--ease) .15s}
+.destinos a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.15s cubic-bezier(.65,0,.35,1)}
 .destinos a:hover,.destinos a:focus-visible{color:var(--ink)}
 .destinos a:hover::before,.destinos a:focus-visible::before{transform:scaleX(1)}
 .destinos .n{font:600 12px 'JetBrains Mono',monospace;opacity:.6}
 .destinos .t{font:800 clamp(56px,10vw,168px)/.86 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;text-transform:uppercase;transition:transform .6s var(--ease)}
+.destinos .t{transition:transform 1s var(--ease)}
 .destinos a:hover .t{transform:translateX(18px)}
 .destinos .d{font-size:15px;line-height:1.5;opacity:.75}
 .destinos .s{justify-self:end;font-size:40px;line-height:1;transition:transform .45s var(--ease)}
@@ -328,7 +327,7 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 
 <nav class="topnav oculta" aria-label="Navegação">
   <a class="mk" href="#inicio"><img src="img/logo-simbolo.svg" alt=""><span>Cloud<b>Forge</b></span></a>
-  <div class="segs" aria-hidden="true"><a href="#inicio" class="on"></a><a href="#papeis"></a><a href="#fluxo"></a><a href="#codigo"></a><a href="#abrir"></a></div>
+  <div class="segs" aria-hidden="true"><a href="#inicio" class="on"></a><a href="#papeis"></a><a href="#abrir"></a></div>
   <span class="estado"><span class="live"></span>gRPC · Java</span>
   <div class="icones">
     <a class="icbtn" href="painel.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7 11l10-4M7 13l10 4"/></svg></span><span class="lb">Painel</span></a>
@@ -372,44 +371,13 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 
 <section id="papeis">
   <div class="wrap">
-    <div class="cab rv"><div><span class="eyebrow">O que foi implementado</span><h2>Três perguntas,<br>três peças.</h2></div><p>O enunciado separa bem os papéis, e o código segue essa divisão. Nenhuma porta de servidor está escrita no cliente: tudo é descoberto em tempo de execução.</p></div>
-    <div class="filerows">
-      <div class="filerow rv"><span class="idx">01</span><div><span class="q">Onde estão?</span><h3>Serviço de nomes</h3></div><p>Cada instância se registra na porta <code>50050</code> ao subir. O cliente pede a lista e cria um canal e um stub por servidor, uma única vez.</p><span class="arr">→</span></div>
-      <div class="filerow rv"><span class="idx">02</span><div><span class="q">Quais estão saudáveis?</span><h3>Health Check</h3></div><p>Serviço padrão <code>grpc.health.v1.Health</code>. <code>health off</code> no console vira NOT_SERVING e o cliente passa a pular a instância.</p><span class="arr">→</span></div>
-      <div class="filerow rv"><span class="idx">03</span><div><span class="q">Para qual vai?</span><h3>Round Robin</h3></div><p>Feito no cliente, sem o balanceador pronto do gRPC. Só o avanço do índice é <code>synchronized</code>; a chamada de rede fica fora do bloqueio.</p><span class="arr">→</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="fluxo">
-  <div class="wrap">
-    <div class="cab rv"><div><span class="eyebrow">Como funciona</span><h2>O caminho de<br>uma tarefa.</h2></div><p>Do registro ao número global: cada etapa é uma chamada gRPC com prazo. Se o servidor demora, o cliente recebe DEADLINE_EXCEEDED e continua funcionando.</p></div>
-    <div class="simflow rv" id="simflow">
-      <div class="simnode"><span class="simico">1</span><b>Registrar</b><code>NomesService</code><p>a instância avisa que está no ar</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">2</span><b>Listar</b><code>NomesService</code><p>o cliente descobre os servidores</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">3</span><b>Health.Check</b><code>prazo 2 s</code><p>o próximo do rodízio está saudável?</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">4</span><b>ExecutarTarefa</b><code>prazo 3 s</code><p>fatorial, soma e média ou hash</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">5</span><b>Histórico</b><code>HistoricoService</code><p>número global único, sem repetir</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="codigo">
-  <div class="wrap">
-    <div class="lst-cab rv">
-      <span class="lst-rot">O coração do código</span>
-      <h2 class="lst-tit">Rodízio com<br>Health Check.</h2>
-    </div>
-    <div class="lst-meta rv"><span>TelaCliente.java</span><span>linhas 140–172</span><button type="button" id="copiar"><span>Copiar</span> ↗</button></div>
-    <div class="lst rv">
-      <pre><code id="cod"><span class="ln" data-n="140"><span class="tk-co">// região crítica curta: só o avanço do índice, sem chamada de rede</span></span><span class="ln add" data-n="141"><span class="tk-kw">private</span> <span class="tk-kw">synchronized</span> <span class="tk-kw">int</span> <span class="tk-fn">avancarIndice</span>(<span class="tk-kw">int</span> tamanho) {</span><span class="ln" data-n="142">    <span class="tk-kw">int</span> atual = indice % tamanho;     <span class="tk-co">// % protege quando a lista diminui</span></span><span class="ln" data-n="143">    indice = (atual + 1) % tamanho;   <span class="tk-co">// índice circular: 0, 1, 0, 1, ...</span></span><span class="ln" data-n="144">    <span class="tk-kw">return</span> atual;</span><span class="ln" data-n="145">}</span><span class="ln" data-n="146"> </span><span class="ln" data-n="147"><span class="tk-co">// Round Robin com Health Check. Sem synchronized: o Health.Check (rede) fica fora do bloqueio</span></span><span class="ln" data-n="148"><span class="tk-kw">private</span> <span class="tk-ty">Servidor</span> <span class="tk-fn">escolherServidor</span>() {</span><span class="ln" data-n="149">    <span class="tk-ty">List</span>&lt;<span class="tk-ty">Servidor</span>&gt; atual = servidores;   <span class="tk-co">// pega a lista uma vez e usa só ela</span></span><span class="ln" data-n="150">    <span class="tk-kw">if</span> (atual.<span class="tk-fn">isEmpty</span>()) {</span><span class="ln" data-n="151">        <span class="tk-kw">return</span> <span class="tk-kw">null</span>;</span><span class="ln" data-n="152">    }</span><span class="ln" data-n="153">    <span class="tk-co">// cada envio avança o rodízio uma vez só; a partir dali testa cada servidor uma vez</span></span><span class="ln" data-n="154">    <span class="tk-co">// (com várias threads juntas, avançar a cada tentativa podia testar o mesmo servidor duas vezes)</span></span><span class="ln add" data-n="155">    <span class="tk-kw">int</span> inicio = <span class="tk-fn">avancarIndice</span>(atual.<span class="tk-fn">size</span>());</span><span class="ln" data-n="156">    <span class="tk-kw">for</span> (<span class="tk-kw">int</span> tentativa = 0; tentativa &lt; atual.<span class="tk-fn">size</span>(); tentativa++) {</span><span class="ln" data-n="157">        <span class="tk-ty">Servidor</span> s = atual.<span class="tk-fn">get</span>((inicio + tentativa) % atual.<span class="tk-fn">size</span>());</span><span class="ln" data-n="158">        <span class="tk-kw">try</span> {</span><span class="ln add" data-n="159">            <span class="tk-ty">HealthCheckResponse</span> r = s.<span class="tk-fn">health</span>()</span><span class="ln add" data-n="160">                    .<span class="tk-fn">withDeadlineAfter</span>(PRAZO_HEALTH_SEGUNDOS, <span class="tk-ty">TimeUnit</span>.SECONDS)</span><span class="ln add" data-n="161">                    .<span class="tk-fn">check</span>(<span class="tk-ty">HealthCheckRequest</span>.<span class="tk-fn">newBuilder</span>().<span class="tk-fn">setService</span>(<span class="tk-str">""</span>).<span class="tk-fn">build</span>());</span><span class="ln add" data-n="162">            <span class="tk-kw">if</span> (r.<span class="tk-fn">getStatus</span>() == <span class="tk-ty">HealthCheckResponse</span>.<span class="tk-ty">ServingStatus</span>.SERVING) {</span><span class="ln add" data-n="163">                <span class="tk-kw">return</span> s;   <span class="tk-co">// saudável: envia a requisição para este</span></span><span class="ln" data-n="164">            }</span><span class="ln" data-n="165">            <span class="tk-fn">log</span>(<span class="tk-str">"Pulou "</span> + s.<span class="tk-fn">inst</span>().<span class="tk-fn">getId</span>() + <span class="tk-str">": "</span> + r.<span class="tk-fn">getStatus</span>(), AMARELO);</span><span class="ln" data-n="166">        } <span class="tk-kw">catch</span> (<span class="tk-ty">StatusRuntimeException</span> e) {</span><span class="ln" data-n="167">            <span class="tk-co">// fora do ar ou deadline estourado: tenta o próximo</span></span><span class="ln" data-n="168">            <span class="tk-fn">log</span>(<span class="tk-str">"Pulou "</span> + s.<span class="tk-fn">inst</span>().<span class="tk-fn">getId</span>() + <span class="tk-str">": "</span> + e.<span class="tk-fn">getStatus</span>().<span class="tk-fn">getCode</span>(), AMARELO);</span><span class="ln" data-n="169">        }</span><span class="ln" data-n="170">    }</span><span class="ln add" data-n="171">    <span class="tk-kw">return</span> <span class="tk-kw">null</span>;   <span class="tk-co">// testou todos e nenhum está saudável</span></span><span class="ln" data-n="172">}</span></code></pre>
-      <ol class="lst-notas">
-        <li data-linha="141" data-ate="145"><b>Região crítica curta.</b> Só o avanço do índice é <i>synchronized</i>: 20 envios ao mesmo tempo nunca pegam a mesma posição.</li>
-        <li data-linha="155" data-ate="155"><b>Um avanço por envio.</b> O índice anda uma vez e, a partir dali, cada servidor é testado uma vez.</li>
-        <li data-linha="159" data-ate="163"><b>Health Check fora do bloqueio.</b> É chamada de rede, com prazo de 2 segundos. Só quem responde SERVING recebe a tarefa.</li>
-        <li data-linha="171" data-ate="171"><b>Ninguém saudável?</b> Devolve null e a tela avisa, sem laço infinito.</li>
-      </ol>
-    </div>
+    <span class="lst-rot rv">O que tem dentro</span>
+    <ul class="pecas">
+      <li class="rv"><span class="n">01</span><span class="t">Serviço de nomes</span><span class="d">Descobre onde estão os servidores.</span></li>
+      <li class="rv"><span class="n">02</span><span class="t">Health Check</span><span class="d">Pula quem não está saudável.</span></li>
+      <li class="rv"><span class="n">03</span><span class="t">Round Robin</span><span class="d">Reparte as tarefas em rodízio.</span></li>
+      <li class="rv"><span class="n">04</span><span class="t">Histórico</span><span class="d">Numera cada tarefa sem repetir.</span></li>
+    </ul>
   </div>
 </section>
 
@@ -467,7 +435,7 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 
   // progresso de leitura, hero que recua e segmentos da barra
   var palco=$('#palco'), prog=$('#progresso'), segs=[].slice.call(document.querySelectorAll('.segs a'));
-  var secs=['inicio','papeis','fluxo','codigo','abrir'].map(function(id){return document.getElementById(id)});
+  var secs=['inicio','papeis','abrir'].map(function(id){return document.getElementById(id)});
   function rolar(){
     var h=document.documentElement, max=h.scrollHeight-innerHeight, y=scrollY;
     prog.style.transform='scaleX('+(max>0?y/max:0)+')';
@@ -484,18 +452,6 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
     var irmaos=[].slice.call(el.parentNode.children).filter(function(x){return x.classList.contains('rv')});
     el.style.transitionDelay=(irmaos.indexOf(el)*.08)+'s'; io.observe(el);
   });
-
-  // fluxo de etapas acendendo em sequência (apoio ao código)
-  var nos=[].slice.call(document.querySelectorAll('.simnode')), setas=[].slice.call(document.querySelectorAll('.simarrow')), passo=-1;
-  function fluxo(){
-    passo=(passo+1)%(nos.length+2);
-    nos.forEach(function(n,i){ n.classList.toggle('ativo',i===passo); n.classList.toggle('ok',i<passo); });
-    setas.forEach(function(s,i){ s.classList.toggle('on',i<passo); });
-  }
-  if(!reduz){ fluxo(); setInterval(fluxo,1300); } else nos.forEach(function(n){n.classList.add('ok')});
-
-  // copiar o código
-  $('#copiar').addEventListener('click',function(){ var b=this; navigator.clipboard.writeText($('#cod').innerText).then(function(){ b.classList.add('ok'); b.querySelector('span').textContent='Copiado'; setTimeout(function(){b.classList.remove('ok'); b.querySelector('span').textContent='Copiar';},1800); }); });
 
 })();
 </script>
@@ -684,34 +640,6 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 })();
 </script>
 <script>
-// Anotações da listagem: cada nota fica na altura da linha a que se refere,
-// e passar o mouse numa nota acende só as linhas dela.
-(function(){
-  var lst=document.querySelector('#codigo .lst'); if(!lst) return;
-  var notas=[].slice.call(lst.querySelectorAll('.lst-notas li')), pre=lst.querySelector('pre');
-  function linha(n){ return lst.querySelector('.ln[data-n="'+n+'"]'); }
-  function posiciona(){
-    if(innerWidth<=1020){ notas.forEach(function(li){li.style.top=''}); return; }
-    var fim=0;
-    notas.forEach(function(li){
-      var l=linha(li.dataset.linha); if(!l) return;
-      var top=Math.max(l.offsetTop+pre.offsetTop-2,fim);
-      li.style.top=top+'px'; fim=top+li.offsetHeight+16;
-    });
-  }
-  posiciona(); addEventListener('resize',posiciona);
-  if(document.fonts) document.fonts.ready.then(posiciona);
-  notas.forEach(function(li){
-    li.addEventListener('mouseenter',function(){
-      lst.classList.add('foco');
-      for(var n=+li.dataset.linha;n<=+li.dataset.ate;n++){ var l=linha(n); if(l) l.classList.add('lit'); }
-    });
-    li.addEventListener('mouseleave',function(){
-      lst.classList.remove('foco');
-      lst.querySelectorAll('.ln.lit').forEach(function(l){l.classList.remove('lit')});
-    });
-  });
-})();
 </script>
 </body>
 </html>
