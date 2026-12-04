@@ -241,8 +241,8 @@ footer small{color:var(--mut2);font-size:13px}
 .pwh-cta:hover svg{transform:translateX(3px)}
 .pwh-shade{position:absolute;left:0;top:0;z-index:1;width:72px;transform-origin:0 0;pointer-events:none;background:linear-gradient(to left,rgba(0,0,0,.24),rgba(0,0,0,.06) 40%,rgba(0,0,0,0))}
 .pwh-rope{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}
-.pwh-charmbox{position:absolute;left:0;top:0;z-index:5;filter:drop-shadow(9px 14px 9px rgba(0,0,0,.34)) drop-shadow(2px 3px 2px rgba(0,0,0,.24))}
-.pwh-charm{position:relative;display:block;padding:0;margin:0;border:0;background:transparent;cursor:grab;touch-action:none;transform-origin:50% 5%;-webkit-tap-highlight-color:transparent}
+.pwh-charmbox{position:absolute;left:0;top:0;z-index:5;filter:drop-shadow(9px 14px 9px rgba(0,0,0,.34)) drop-shadow(2px 3px 2px rgba(0,0,0,.24));perspective:700px}
+.pwh-charm{position:relative;display:block;padding:0;margin:0;border:0;background:transparent;cursor:grab;touch-action:none;transform-origin:50% 5%;transform-style:preserve-3d;-webkit-tap-highlight-color:transparent}
 .pwh-charm:active{cursor:grabbing}
 .pwh-charm svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .pwh-root a:focus-visible,.pwh-root button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
@@ -267,7 +267,7 @@ footer small{color:var(--mut2);font-size:13px}
 .pwh-bigorna{display:block;width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:.13}
 #pwh-L .pwh-bigorna{opacity:.10}
 .pwh-bigorna path{vector-effect:non-scaling-stroke}
-.pwh-chao{position:absolute;left:var(--cx,50%);bottom:7%;width:min(60cqw,820px);height:9cqh;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
+.pwh-chao{position:absolute;left:var(--cx,50%);bottom:7%;width:min(30cqw,420px);height:6cqh;transform:translateX(-50%) scaleX(var(--cs,1));opacity:var(--cs,1);background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}
 #pwh-L .pwh-chao{background:radial-gradient(50% 50% at 50% 50%,rgba(20,23,36,.16),rgba(20,23,36,0) 70%)}
 /* ---------------- rótulo comum ---------------- */
 .lst-rot{display:block;font:700 12px/1 'DM Sans',sans-serif;letter-spacing:.24em;text-transform:uppercase;opacity:.7}
@@ -302,13 +302,13 @@ main>section#fluxo{background:var(--paper);color:var(--ink);border-top:0}
 #abrir .wrap{padding-top:70px;padding-bottom:100px}
 .destinos{list-style:none;margin:34px 0 0;padding:0;border-bottom:1px solid #F2F1EC33}
 .destinos li{border-top:1px solid #F2F1EC33}
-.destinos a{position:relative;display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,330px) 70px;align-items:center;gap:24px;padding:22px 12px;text-decoration:none;color:var(--paper);isolation:isolate;overflow:hidden;transition:color .8s var(--ease) .15s}
-.destinos a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.15s cubic-bezier(.65,0,.35,1)}
+.destinos a{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,300px) 50px;align-items:center;gap:32px;padding:22px 12px;text-decoration:none;color:var(--paper);isolation:isolate;overflow:hidden;transition:color .55s var(--ease) .1s}
+.destinos a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);transform:scaleX(0);transform-origin:0 50%;transition:transform .8s cubic-bezier(.65,0,.35,1)}
 .destinos a:hover,.destinos a:focus-visible{color:var(--ink)}
 .destinos a:hover::before,.destinos a:focus-visible::before{transform:scaleX(1)}
 .destinos .n{font:600 12px 'JetBrains Mono',monospace;opacity:.6}
-.destinos .t{font:800 clamp(56px,10vw,168px)/.86 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;text-transform:uppercase;transition:transform .6s var(--ease)}
-.destinos .t{transition:transform 1s var(--ease)}
+.destinos .t{font:800 clamp(44px,7vw,124px)/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;text-transform:uppercase;transition:transform .6s var(--ease)}
+.destinos .t{transition:transform .7s var(--ease)}
 .destinos a:hover .t{transform:translateX(18px)}
 .destinos .d{font-size:15px;line-height:1.5;opacity:.75}
 .destinos .s{justify-self:end;font-size:40px;line-height:1;transition:transform .45s var(--ease)}
@@ -319,7 +319,7 @@ main>section#fluxo{background:var(--paper);color:var(--ink);border-top:0}
 /* ---------------- RODAPÉ: a marca em tamanho de cartaz ---------------- */
 footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 .rod-linha{padding-top:48px;padding-bottom:0}
-.rod-marca{font:800 15.2vw/.8 'Bricolage Grotesque',sans-serif;letter-spacing:-.055em;text-transform:uppercase;color:var(--paper);white-space:nowrap;text-align:center;margin:4vw 0 -2.6vw;user-select:none}
+.rod-marca{font:800 15.2vw/.8 'Bricolage Grotesque',sans-serif;letter-spacing:-.055em;text-transform:uppercase;color:var(--paper);white-space:nowrap;text-align:center;margin:4vw 0 0;padding-bottom:2.4vw;user-select:none}
 </style>
 </head>
 <body>
@@ -371,7 +371,7 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 
 <section id="papeis">
   <div class="wrap">
-    <span class="lst-rot rv">O que tem dentro</span>
+    <span class="lst-rot rv">Componentes do sistema</span>
     <ul class="pecas">
       <li class="rv"><span class="n">01</span><span class="t">Serviço de nomes</span><span class="d">Descobre onde estão os servidores.</span></li>
       <li class="rv"><span class="n">02</span><span class="t">Health Check</span><span class="d">Pula quem não está saudável.</span></li>
@@ -510,7 +510,7 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
   function monta(el,clara){
     var bg=clara?BONE:INK, fg=clara?INK:BONE;
     el.style.background=bg; el.style.color=fg;
-    el.innerHTML='<div class="pwh-deep" aria-hidden="true"><div class="pwh-luz"></div><div class="pwh-giro"><svg class="pwh-bigorna" viewBox="40 50 440 425"><path d="M 110 464 A 66 66 0 1 1 144.84 341.94 A 71 71 0 0 1 264.05 337.12 A 68 68 0 0 1 375.48 348.03 A 62 62 0 1 1 406 464 L 110 464 Z"/><path d="M 54.5 152 L 416 152 A 10 10 0 0 1 426 162 L 426 188 A 10 10 0 0 1 416 198 L 374 198 C 338 198 326 216 326 248 C 326 272 356.01 273.73 370.87 287.11 A 11 11 0 0 1 358.18 304.91 A 87 87 0 0 0 265.3 310.3 A 90 90 0 0 0 163.75 298.53 A 11 11 0 0 1 151.22 280.65 C 166.09 267.27 204 272 204 248 C 204 206 129.2 199.85 51.32 168.38 A 8.5 8.5 0 0 1 54.5 152 Z"/><path d="M 287.95 67.42 L 316.58 96.05 A 2.76 2.76 0 0 1 316.58 99.95 L 287.95 128.58 A 2.76 2.76 0 0 1 284.05 128.58 L 255.42 99.95 A 2.76 2.76 0 0 1 255.42 96.05 L 284.05 67.42 A 2.76 2.76 0 0 1 287.95 67.42 Z"/></svg></div><div class="pwh-chao"></div></div>'+'<div class="pwh-wash"></div>'+
+    el.innerHTML='<div class="pwh-deep" aria-hidden="true"><div class="pwh-luz"></div><div class="pwh-chao"></div></div>'+'<div class="pwh-wash"></div>'+
       '<header class="pwh-bar pwh-fade"><a class="pwh-logo" href="#inicio"><img src="img/'+(clara?'logo-simbolo.svg':'logo-mono-branco.svg')+'" alt="">CloudForge</a>'+
       '<nav aria-label="Principal"><ul class="pwh-links"><li><a href="#papeis">Como funciona</a></li><li><a href="painel.html">Painel</a></li><li><a href="apresentacao.html">Slides</a></li><li><a href="'+GH+'">Código</a></li></ul></nav>'+
       '<a class="pwh-tool" href="'+GH+'" aria-label="GitHub">'+GHI+'<span class="pwh-tool-label">GitHub</span></a></header>'+
@@ -588,7 +588,12 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
       ln.setAttribute('x1',(p[0]+x[1]).toFixed(2)); ln.setAttribute('y1',(p[1]+x[2]).toFixed(2));
       ln.setAttribute('x2',(rx+x[1]).toFixed(2)); ln.setAttribute('y2',(ry+x[2]).toFixed(2)); });
     box.style.transform='translate('+(rx-cs/2).toFixed(2)+'px,'+(ry-cs*.012).toFixed(2)+'px)';
-    charm.style.transform='rotate('+(-s.a2).toFixed(5)+'rad)';
+    // peso e profundidade: gira em 3D conforme a velocidade, chega mais perto no ponto baixo
+    // e a sombra na parede se afasta quando a logo sobe para os lados
+    var v=st.reduced?0:Math.max(-1,Math.min(1,s.w1/2.2)), up=1-Math.cos(a);
+    charm.style.transform='perspective(700px) rotate('+(-s.a2).toFixed(5)+'rad) rotateY('+(v*-34).toFixed(2)+'deg) rotateX('+(Math.abs(v)*10).toFixed(2)+'deg) scale('+(1+.07*Math.cos(a)-.04*up).toFixed(4)+')';
+    var sx=(-Math.sin(a)*cs*.22+cs*.08), sy=(cs*.14+up*cs*.25), sb=(cs*.07+up*cs*.16+Math.abs(v)*cs*.05), so=(.42-up*.5);
+    box.style.filter='drop-shadow('+sx.toFixed(1)+'px '+sy.toFixed(1)+'px '+sb.toFixed(1)+'px rgba(0,0,0,'+Math.max(.14,so).toFixed(3)+')) drop-shadow(1px 2px 2px rgba(0,0,0,.25))';
     // o fundo segue o pêndulo com atraso, como uma massa pesada presa a uma mola
     st.pesoV+=((a-st.peso)*9-st.pesoV*2.4)*dtw; st.peso+=st.pesoV*dtw;
     var k=st.reduced?0:st.peso;
@@ -597,7 +602,8 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
     root.style.setProperty('--tx',(-k*7).toFixed(3)+'cqw');
     root.style.setProperty('--sx',rx.toFixed(1)+'px');
     root.style.setProperty('--sy',ry.toFixed(1)+'px');
-    root.style.setProperty('--cx',(50+k*-22).toFixed(2)+'%');
+    root.style.setProperty('--cx',rx.toFixed(1)+'px');
+    root.style.setProperty('--cs',(1-up*.9).toFixed(3));
   }
   requestAnimationFrame(quadro);
 
