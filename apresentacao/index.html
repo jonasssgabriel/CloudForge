@@ -3,458 +3,416 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CloudForge · serviço distribuído com gRPC</title>
-<meta name="description" content="CloudForge: duas instâncias do mesmo servidor gRPC, um serviço de nomes e um cliente que faz o rodízio só entre os servidores saudáveis.">
+<title>CloudForge · rodízio entre servidores saudáveis</title>
+<meta name="description" content="CloudForge: serviço distribuído com gRPC em que o cliente reparte as tarefas em rodízio e desvia de quem não está saudável.">
 <link rel="icon" href="img/logo-simbolo.svg">
 <link rel="stylesheet" href="fontes.css">
 <style>
-:root{
-  --ink:#0E0F12; --ink2:#15171C; --panel:#181A20; --panel2:#1F222A; --line:#2A2D36;
-  --paper:#F2F1EC; --mut:#9A9AA3; --mut2:#5E606A;
-  --sig:#4F5FD6; --sigc:#8E9AF5; --sige:#2B3485;
-  --ok:#3DBE84; --warn:#E0A43C; --bad:#E5533D;
-  --ease:cubic-bezier(.16,1,.3,1);
+:root{--paper:#F4F3EE;--ink:#141724;--mut:#6B6E7B;--sig:#4F5FD6;--sigc:#8E9AF5;--sige:#2B3485;--amb:#B07A1A;--ok:#2F9E6B;--warn:#C98A1E;--teal:#0F9F8F;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.disp{font-family:'Bricolage Grotesque','DM Sans',sans-serif;letter-spacing:-.045em}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:0}
+
+/* ===== história com rolagem (o palco de 1440x900 escala para caber) ===== */
+.historia{position:relative;height:calc(100vh + 3200px)}
+.vista{position:sticky;top:0;height:100vh;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+
+.hero{position:absolute;left:16px;top:16px;width:1408px;height:0;border-radius:34px;overflow:hidden;z-index:2;background:#DCE3FA}
+.ceu{position:absolute;inset:0;background:linear-gradient(180deg,#C9D3F7 0%,#DCE3FA 34%,#EEF1FC 66%,#F9F2E4 100%)}
+.ceu svg.nuvem{position:absolute;fill:#fff;opacity:.85}
+.calor{position:absolute;left:0;right:0;bottom:0;height:420px;background:radial-gradient(ellipse 55% 60% at 74% 100%,rgba(176,122,26,.22),transparent 70%)}
+.frente{position:absolute;left:0;bottom:0;width:1408px;height:300px;z-index:3;pointer-events:none}
+
+.nav{position:absolute;inset:0 0 auto 0;height:100px;z-index:6;opacity:0}
+.logo{position:absolute;left:40px;top:32px;display:flex;align-items:center;gap:10px;transform-origin:0 50%}
+.logo img{width:34px;height:34px}
+.logo span{font:800 22px 'Bricolage Grotesque';letter-spacing:-.03em}.logo b{color:var(--sig)}
+.pill{position:absolute;left:50%;top:24px;transform:translateX(-50%);height:54px;padding:4px;display:flex;gap:4px;background:#ffffffd9;border-radius:14px;box-shadow:0 1px 2px rgba(20,23,36,.08);backdrop-filter:blur(10px)}
+.pb{height:46px;padding:0 16px;border-radius:10px;display:flex;align-items:center;gap:8px;font:600 14px 'DM Sans';color:var(--ink);transition:background .2s}
+.pb svg{width:17px;height:17px}
+.pb:hover{background:#EEF0FA}
+.pb.on{background:var(--ink);color:#fff}
+.nav .dir{position:absolute;right:30px;top:28px;height:46px;padding:0 20px;border-radius:10px;background:#fff;display:flex;align-items:center;gap:8px;font:600 14px 'DM Sans';box-shadow:0 1px 2px rgba(20,23,36,.08);transition:transform .2s}
+.nav .dir:hover{transform:translateY(-1px)}
+
+.selo{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:136px;height:32px;padding:0 12px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:8px;font-size:12.5px;z-index:4;box-shadow:0 1px 2px rgba(20,23,36,.06)}
+.selo i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #2f9e6b26}
+.selo .mono{font-size:11.5px;color:#4A4E5E}
+.h1{position:absolute;left:0;right:0;top:190px;text-align:center;font-size:80px;line-height:82px;font-weight:800;z-index:4}
+.h1 span,.h2 span{display:block}
+.h1 span:nth-child(2){color:var(--sig)}
+.cta{position:absolute;left:0;right:0;margin:0 auto;top:460px;width:max-content;height:58px;padding:0 30px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;font:600 15px 'DM Sans';z-index:4;transition:background .2s}
+.cta:hover{background:#262B40}
+.cta svg{width:16px;height:16px}
+.h2{position:absolute;left:0;right:0;top:118px;text-align:center;font-size:54px;line-height:56px;font-weight:800;z-index:4;opacity:0}
+.h2 span:nth-child(2){color:var(--sig)}
+.dica{position:absolute;left:0;right:0;margin:0 auto;top:810px;width:24px;height:36px;border:2px solid rgba(255,255,255,.95);border-radius:12px;z-index:5;opacity:0}
+.dica i{position:absolute;left:50%;top:7px;width:3px;height:8px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:roda 1.6s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes roda{0%{transform:translateY(0);opacity:0}25%{opacity:1}70%{transform:translateY(10px);opacity:0}100%{opacity:0}}
+
+/* cartão do produto: o rodízio */
+.cartao{position:absolute;left:368px;top:540px;width:672px;height:384px;border-radius:26px;background:rgba(250,250,252,.96);z-index:2;box-shadow:0 30px 60px -30px rgba(30,40,90,.4);opacity:0}
+.c-top{position:absolute;left:22px;right:22px;top:18px;height:40px;display:flex;align-items:center;gap:10px}
+.quem{display:flex;align-items:center;gap:9px;height:40px;padding:0 14px 0 6px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #ECEDF3}
+.quem img{width:28px;height:28px}
+.quem b{font:700 12.5px 'DM Sans';display:block;line-height:1.1}.quem small{font-size:10.5px;color:var(--mut);display:block;line-height:1.1}
+.vivo{margin-left:auto;display:flex;align-items:center;gap:7px;font:600 11px 'JetBrains Mono';color:var(--mut)}
+.vivo i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulsa 1.8s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.35;transform:scale(.7)}}
+.cartao svg.topo{position:absolute;left:0;top:62px;width:672px;height:262px}
+.n rect.b{fill:#fff;stroke:#E3E5EE;stroke-width:1.2;transition:stroke .3s}
+.n text{font:700 15px 'Bricolage Grotesque';fill:var(--ink);letter-spacing:-.02em}
+.n .s{font:500 10.5px 'JetBrains Mono';fill:var(--mut);letter-spacing:0}
+.n .k{font:800 30px 'Bricolage Grotesque';fill:var(--ink)}
+.n.aceso rect.b{stroke:var(--sig)}
+.n.pulou rect.b{stroke:var(--warn)}
+.sat rect{fill:#F1F2F8}.sat text{font:600 11.5px 'JetBrains Mono';fill:#4A4E5E;letter-spacing:0}
+.lig{stroke:#D5D9EA;stroke-width:1.5;fill:none;stroke-dasharray:3 6}
+.st rect{transition:fill .3s}.st text{font:700 9.5px 'JetBrains Mono';letter-spacing:.05em}
+.faixa{position:absolute;left:22px;right:22px;bottom:16px;height:44px;border-top:1px solid #ECEDF3;display:flex;align-items:center;gap:6px;overflow:hidden}
+.faixa .r{font:600 10px 'JetBrains Mono';color:#9A9DAA;letter-spacing:.1em;text-transform:uppercase;margin-right:8px}
+.faixa i{flex:none;display:grid;place-items:center;width:40px;height:26px;border-radius:7px;font:700 11px 'JetBrains Mono';font-style:normal;animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both}
+.faixa i.a{background:var(--sig);color:#fff}.faixa i.b{background:var(--teal);color:#fff}.faixa i.x{border:1.5px dashed var(--warn);color:var(--warn)}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(6px)}}
+.cursor{position:absolute;left:0;top:0;z-index:7;pointer-events:none;opacity:0}
+.cursor svg{width:18px;height:18px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.cursor span{position:absolute;left:14px;top:15px;height:21px;padding:0 8px;border-radius:6px;background:var(--sig);color:#fff;font:600 10.5px 'JetBrains Mono';display:flex;align-items:center;white-space:nowrap}
+.onda{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--warn);opacity:0;z-index:6;pointer-events:none}
+
+/* painel com abas + ilustração */
+.painel{position:absolute;left:16px;top:282px;width:697px;height:602px;border-radius:34px;background:#FBFBF8;z-index:1;opacity:0;box-shadow:0 0 0 1px #E8E6DD}
+.abas{position:absolute;left:0;right:0;top:0;height:96px;border-bottom:1.5px solid #ECEAE2}
+.aba{position:absolute;top:34px;cursor:pointer}
+.aba b{display:block;font:600 14px 'DM Sans';color:var(--ink);transition:color .25s}
+.aba small{display:block;margin-top:5px;font:500 11px 'JetBrains Mono';color:#9A9DAA}
+.aba.off b{color:#A6A8B2}
+.barra{position:absolute;bottom:-1.5px;height:1.5px;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sig)}
+.texto{position:absolute;left:40px;top:300px;width:600px;opacity:0}
+.texto h3{font:800 54px/1 'Bricolage Grotesque';letter-spacing:-.045em}
+.texto p{margin-top:26px;font-size:17px;line-height:1.5;color:#3E4252;max-width:470px}
+.texto a{display:inline-flex;align-items:center;gap:10px;margin-top:30px;height:54px;padding:0 26px;border-radius:12px;background:var(--ink);color:#fff;font:600 14.5px 'DM Sans'}
+.figura{position:absolute;left:727px;top:282px;width:697px;height:602px;border-radius:34px;overflow:hidden;z-index:1;opacity:0;background:linear-gradient(180deg,#C9D3F7,#E6EAFB 60%,#F9F2E4)}
+.figura .frente2{position:absolute;left:0;bottom:0;width:697px;height:170px}
+.vidro{position:absolute;left:158px;top:96px;width:381px;height:340px;border-radius:24px;background:rgba(250,250,252,.88);backdrop-filter:blur(12px);box-shadow:0 24px 50px -30px rgba(30,40,90,.45);opacity:0}
+.vidro h4{position:absolute;left:22px;top:20px;font:600 11px 'JetBrains Mono';color:#9A9DAA;letter-spacing:.1em;text-transform:uppercase}
+.lin{position:absolute;left:22px;right:22px;height:46px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #ECEDF3;display:flex;align-items:center;gap:10px;padding:0 14px;font:600 13px 'DM Sans';opacity:0}
+.lin .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#EEF0FB;color:var(--sig);font:700 11px 'JetBrains Mono'}
+.lin small{margin-left:auto;font:500 11px 'JetBrains Mono';color:var(--mut)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font:700 9.5px 'JetBrains Mono';letter-spacing:.04em}
+.tag.ok{background:#2f9e6b1f;color:var(--ok)}.tag.no{background:#c98a1e24;color:var(--warn)}.tag.er{background:#d64b3a1f;color:#C24130}
+.prazo{position:absolute;left:22px;right:22px;height:62px;opacity:0}
+.prazo b{font:600 12px 'DM Sans'}.prazo small{float:right;font:500 11px 'JetBrains Mono';color:var(--mut)}
+.prazo .t{margin-top:10px;height:8px;border-radius:4px;background:#ECEDF3;overflow:hidden;position:relative}
+.prazo .t i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sig);border-radius:4px}
+.prazo .t i.lento{background:var(--amb)}
+.chips{position:absolute;left:22px;right:22px;top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{height:54px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #ECEDF3;display:flex;flex-direction:column;justify-content:center;padding:0 12px;opacity:0}
+.chip b{font:800 18px 'Bricolage Grotesque';letter-spacing:-.02em}.chip small{font:500 10.5px 'JetBrains Mono';color:var(--mut)}
+.chip.a b{color:var(--sig)}.chip.b b{color:var(--teal)}
+.nota{position:absolute;left:22px;right:22px;bottom:20px;font:500 12px 'DM Sans';color:var(--mut);opacity:0}
+
+/* ===== depois da história ===== */
+.fim{position:relative;z-index:1;background:var(--paper);padding:110px 32px 60px}
+.fim .in{max-width:1200px;margin:0 auto}
+.fim h2{font-size:clamp(40px,5vw,64px);line-height:.98;font-weight:800}
+.fim h2 span{color:var(--sig)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
+.card{position:relative;min-height:210px;padding:28px;border-radius:24px;background:#fff;box-shadow:0 0 0 1px #E6E4DB;display:flex;flex-direction:column;gap:10px;transition:transform .35s var(--ease),box-shadow .35s}
+.card:hover{transform:translateY(-4px);box-shadow:0 0 0 1px #C9CEF2,0 26px 50px -30px rgba(43,52,133,.45)}
+.card small{font:600 11px 'JetBrains Mono';color:var(--sig);letter-spacing:.12em;text-transform:uppercase}
+.card b{font:800 28px/1.05 'Bricolage Grotesque';letter-spacing:-.035em}
+.card span{color:var(--mut)}
+.card .seta{position:absolute;right:26px;top:24px;font-size:20px;color:#A6A8B2;transition:transform .3s var(--ease),color .3s}
+.card:hover .seta{transform:translate(4px,-4px);color:var(--sig)}
+.rodape{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:80px;padding-top:24px;border-top:1px solid #E2E0D7;font-size:14px;color:var(--mut)}
+.rodape b{color:var(--ink);font-weight:600}
+
+/* ===== celular: sem história, versão direta ===== */
+.movel{display:none}
+@media (max-width:820px){
+  .historia{display:none}.movel{display:block}
+  .cards{grid-template-columns:1fr}
+  .fim{padding-top:60px}
 }
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--ink);color:var(--paper);font:16.5px/1.6 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
-h1,h2,h3,.disp{font-family:'Bricolage Grotesque','DM Sans',sans-serif;letter-spacing:-.035em;margin:0}
-code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
-.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--sigc);font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
-:focus-visible{outline:2px solid var(--sigc);outline-offset:3px;border-radius:6px}
-
-/* ponto ao vivo (apoio ao código) */
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.65)}}
-.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #3dbe8422;animation:pulse 1.8s ease-in-out infinite}
-
-/* progresso de leitura (SoluCode) */
-.scroll-progress{position:fixed;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--sige),var(--sigc));transform-origin:0 50%;transform:scaleX(0);z-index:80}
-
-/* barra flutuante em pílula (apoio ao código) */
-@keyframes dropIn{from{opacity:0;transform:translate(-50%,-18px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-.topnav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:18px;height:58px;padding:0 8px 0 18px;
-  border:1px solid #ffffff1c;border-radius:999px;background:#0e0f12d9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  box-shadow:0 14px 40px -14px #000000a0;max-width:calc(100% - 28px);animation:dropIn .8s .05s var(--ease) both}
-.topnav .mk{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 17px 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.topnav .mk img{width:26px;height:26px}
-.topnav .mk b{color:var(--sigc);font-weight:800}
-.segs{display:flex;gap:5px;align-items:center}
-.segs a{display:block;width:26px;height:6px;border-radius:3px;background:#ffffff1f;transition:background .35s var(--ease),width .35s var(--ease)}
-.segs a.on{background:var(--sigc);width:38px}
-.estado{display:flex;align-items:center;gap:8px;font:600 11px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.icones{display:flex;gap:6px}
-.icbtn{display:inline-flex;align-items:center;height:42px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--mut);text-decoration:none;overflow:hidden;
-  transition:background .25s,color .25s,border-color .25s}
-.icbtn .ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:none}
-.icbtn .ic svg{width:17px;height:17px}
-.icbtn .lb{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;font:600 13px 'DM Sans',sans-serif;transition:max-width .5s var(--ease),padding-right .5s var(--ease)}
-.icbtn:hover,.icbtn:focus-visible{background:var(--sig);color:#fff;border-color:var(--sig)}
-.icbtn:hover .lb,.icbtn:focus-visible .lb{max-width:110px;padding-right:16px}
-@media(max-width:860px){.segs,.estado{display:none}}
-
-/* ---------------- HERO ---------------- */
-#inicio{position:sticky;top:0;z-index:0;height:100svh;min-height:720px}
-.palco{position:relative;height:100%;overflow:hidden;transform-origin:50% 38%;will-change:transform}
-.grade{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 80%)}
-.glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 100%,rgba(124,140,248,.20),transparent 70%),radial-gradient(ellipse 40% 35% at 78% 30%,rgba(79,95,214,.16),transparent 70%);pointer-events:none}
-.fantasma{position:absolute;right:-2vw;bottom:-4vw;font:800 clamp(180px,26vw,420px)/.8 'Bricolage Grotesque',sans-serif;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px #ffffff14;user-select:none;pointer-events:none}
-.hero{position:relative;z-index:2;max-width:1320px;height:100%;margin:0 auto;padding:110px 32px 70px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
-@media(max-width:1020px){.hero{grid-template-columns:1fr;gap:30px;padding-top:120px;align-content:start}#inicio{height:auto;position:relative}}
-.hero h1{font-size:clamp(64px,9vw,148px);font-weight:800;line-height:.9;margin:22px 0 0}
-.hero h1 .linha{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
-.hero h1 .pal{display:inline-block;transform:translateY(105%);animation:sobe 1.15s var(--ease) forwards}
-.hero h1 .linha:nth-child(2) .pal{animation-delay:.08s;color:var(--sigc)}
-@keyframes sobe{to{transform:none}}
-.hero h1 .ponto{color:var(--sig)}
-.dl{display:inline-block;will-change:transform}
-@keyframes d-pop{0%,100%{transform:scale(1)}40%{transform:scale(1.25)}}
-@keyframes d-wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg) translateY(-4px)}75%{transform:rotate(10deg) translateY(-4px)}}
-@keyframes d-hinge{0%,100%{transform:rotate(0)}50%{transform:rotate(18deg) translateY(6px)}}
-@keyframes d-jump{0%,100%{transform:translateY(0) scaleY(1)}30%{transform:translateY(4px) scaleY(.82)}60%{transform:translateY(-16px) scaleY(1.08)}}
-.dl.a1{animation:d-pop .45s var(--ease)}.dl.a2{animation:d-wobble .55s var(--ease)}.dl.a3{animation:d-hinge .5s var(--ease)}.dl.a4{animation:d-jump .5s var(--ease)}
-.entra{opacity:0;transform:translateY(16px);animation:entra 1s var(--ease) forwards}
-@keyframes entra{to{opacity:1;transform:none}}
-.lead{max-width:34ch;margin:26px 0 0;font-size:clamp(18px,1.6vw,21px);color:#C9C9CF;line-height:1.5}
-.lead b{color:var(--paper);font-weight:600}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-.btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font:600 15px 'DM Sans',sans-serif;text-decoration:none;overflow:hidden;
-  transition:background .2s,border-color .2s,color .2s;will-change:transform}
-.btn svg{width:16px;height:16px;transition:transform .25s var(--ease)}
-.btn:hover svg{transform:translate(2px,-2px)}
-.btn-accent{background:var(--sig);color:#fff;box-shadow:0 12px 30px -12px #4f5fd6aa}
-.btn-accent::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-120%);animation:brilho 3.6s 2.2s ease-in-out infinite}
-@keyframes brilho{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
-.btn-accent:hover{background:#5A6AE4}
-.btn-ghost{border:1px solid var(--line);color:var(--paper);background:#ffffff06}
-.btn-ghost:hover{border-color:var(--sigc);color:#fff}
-.btn:active{transform:scale(.97)}
-.numeros{display:flex;gap:34px;margin-top:44px;padding-top:24px;border-top:1px solid var(--line);max-width:520px}
-.numeros div{display:flex;flex-direction:column}
-.numeros b{font:800 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
-.numeros span{font-size:13px;color:var(--mut);margin-top:6px}
-
-/* mapa vivo */
-.mapa{position:relative;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#171920e6,#111318e6);box-shadow:0 40px 80px -40px #000,inset 0 1px 0 #ffffff0d;overflow:hidden}
-.mapa-top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font:600 11px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
-.mapa-top .dots{display:flex;gap:6px}.mapa-top .dots i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.mapa-top .dots i:nth-child(2){background:#febc2e}.mapa-top .dots i:nth-child(3){background:#28c840}
-.mapa svg{display:block;width:100%;height:auto}
-.no rect{fill:#1C1F27;stroke:#323644;stroke-width:1.2;transition:stroke .3s,fill .3s}
-.no text{fill:var(--paper);font:700 15px 'Bricolage Grotesque',sans-serif}
-.no .sub{fill:var(--mut);font:500 10.5px 'JetBrains Mono',monospace}
-.no .cont{fill:var(--paper);font:800 26px 'Bricolage Grotesque',sans-serif}
-.no.cliente rect{stroke:var(--sig);fill:#1D2140}
-.no.aceso rect{stroke:var(--sigc)}
-.no.pulou rect{stroke:var(--warn)}
-.no .pill rect{fill:var(--pf,#3dbe8426);stroke:none}
-.no .pill text{fill:var(--pt,#7EDBB0);font:700 9.5px 'JetBrains Mono',monospace;letter-spacing:.06em}
-.aresta{stroke:#2E3240;stroke-width:1.4;stroke-dasharray:3 6;fill:none}
-.aresta.viva{stroke:#4F5FD680;stroke-dasharray:3 6;animation:flui 1s linear infinite}
-@keyframes flui{to{stroke-dashoffset:-18}}
-.bola{filter:drop-shadow(0 0 6px currentColor)}
-.ponteiro{transition:transform .5s var(--ease)}
-.faixa{display:flex;gap:6px;padding:14px 18px;border-top:1px solid var(--line);min-height:56px;align-items:center;overflow:hidden}
-.faixa .rot{font:600 10.5px 'JetBrains Mono',monospace;color:var(--mut2);letter-spacing:.1em;text-transform:uppercase;margin-right:8px;white-space:nowrap}
-.faixa i{flex:none;display:grid;place-items:center;width:38px;height:26px;border-radius:6px;font:700 11px 'JetBrains Mono',monospace;font-style:normal;animation:gpop .35s cubic-bezier(.2,.9,.3,1.3) both}
-.faixa i.s1{background:var(--sig);color:#fff}.faixa i.s2{background:#0F9F8F;color:#fff}.faixa i.x{border:1px dashed var(--warn);color:var(--warn)}
-@keyframes gpop{from{opacity:0;transform:scale(.6) translateY(6px)}to{opacity:1;transform:none}}
-.log{height:94px;overflow:hidden;padding:10px 18px 12px;border-top:1px solid var(--line);background:#0D0E12;font:12px/1.65 'JetBrains Mono',monospace}
-.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:linha .4s var(--ease) both}
-@keyframes linha{from{opacity:0;transform:translateX(-8px)}}
-.log .ok{color:#7EDBB0}.log .pul{color:var(--warn)}.log .inf{color:var(--sigc)}
-.log span{color:var(--mut2)}
-.mapa-nota{position:absolute;right:16px;bottom:166px;font:600 10px 'JetBrains Mono',monospace;color:var(--mut2);letter-spacing:.08em;text-transform:uppercase}
-
-.cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;display:inline-flex;align-items:center;gap:10px;font:700 11px 'DM Sans';letter-spacing:.24em;text-transform:uppercase;color:#ffffff80;text-decoration:none}
-.cue svg{width:14px;height:14px;animation:cue-drop 2.4s cubic-bezier(.65,0,.35,1) 2s infinite}
-@keyframes cue-drop{0%{transform:translateY(-9px);opacity:0}28%,62%{transform:none;opacity:1}100%{transform:translateY(9px);opacity:0}}
-@media(max-width:1020px){.cue{display:none}}
-
-/* ---------------- SEÇÕES (sobem por cima do hero) ---------------- */
-main>section:not(#inicio){position:relative;z-index:1;background:var(--ink2);border-top:1px solid var(--line)}
-main>section#papeis{border-radius:34px 34px 0 0;box-shadow:0 -30px 60px -20px #000}
-.wrap{max-width:1180px;margin:0 auto;padding:120px 32px}
-.cab{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:46px}
-@media(max-width:860px){.cab{grid-template-columns:1fr}}
-.cab h2{font-size:clamp(40px,5vw,66px);font-weight:800;line-height:.95;margin-top:16px}
-.cab p{color:#BDBDC4;font-size:17.5px;max-width:52ch;margin:0}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
-.rv.in{opacity:1;transform:none}
-
-.filerows{border-top:1px solid var(--line)}
-.filerow{display:grid;grid-template-columns:70px 1.1fr 1.4fr 40px;align-items:center;gap:24px;border-bottom:1px solid var(--line);padding:30px 0;transition:padding .3s var(--ease),background .3s}
-.filerow:hover{padding-left:16px;background:linear-gradient(90deg,#4f5fd612,transparent 60%)}
-.filerow .idx{font:700 15px 'JetBrains Mono';color:var(--sigc)}
-.filerow h3{font-size:clamp(28px,3vw,40px);font-weight:800}
-.filerow .q{display:block;font:600 12px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
-.filerow p{margin:0;color:#BDBDC4}
-.filerow p code{color:var(--sigc);font-size:14px}
-.filerow .arr{color:var(--mut2);font-size:22px;transition:transform .3s var(--ease),color .3s}
-.filerow:hover .arr{transform:translateX(6px);color:var(--sigc)}
-@media(max-width:760px){.filerow{grid-template-columns:44px 1fr;row-gap:8px}.filerow p{grid-column:2}.filerow .arr{display:none}}
-
-.simflow{display:flex;align-items:stretch;margin-top:10px}
-.simnode{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:22px 16px;background:var(--panel);color:var(--mut);transition:border-color .35s,color .35s,transform .35s var(--ease),background .35s}
-.simnode .simico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--line);color:var(--ink);font:700 12px 'JetBrains Mono',monospace;margin-bottom:16px;transition:background .35s,color .35s}
-.simnode b{display:block;font:700 18px 'Bricolage Grotesque',sans-serif;color:var(--paper);letter-spacing:-.02em;margin-bottom:6px}
-.simnode code{font-size:11.5px;color:var(--sigc)}
-.simnode p{margin:8px 0 0;font-size:14px;line-height:1.45}
-.simnode.ativo{border-color:var(--sig);color:#D9D9DF;transform:translateY(-6px);background:#1B1E2E}
-.simnode.ativo .simico{background:var(--sig);color:#fff}
-.simnode.ok{border-color:#3dbe8466}.simnode.ok .simico{background:var(--ok);color:#06230f}
-.simarrow{position:relative;width:34px;flex:none;align-self:center;height:2px;background:var(--line);overflow:hidden}
-.simarrow::after{content:"";position:absolute;inset:0;background:var(--sigc);transform:translateX(-100%)}
-.simarrow.on::after{animation:seta .6s var(--ease) forwards}
-@keyframes seta{to{transform:none}}
-@media(max-width:900px){.simflow{flex-direction:column}.simarrow{width:2px;height:24px}.simarrow.on::after{animation:none;transform:none}}
-
-.codigo{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
-@media(max-width:960px){.codigo{grid-template-columns:1fr}}
-ol.passos{list-style:none;padding:0;margin:30px 0 0;counter-reset:s;display:flex;flex-direction:column;gap:20px}
-ol.passos li{counter-increment:s;display:flex;gap:16px;color:#C9C9CF}
-ol.passos li::before{content:counter(s,decimal-leading-zero);flex:none;font:600 12px 'JetBrains Mono';color:var(--sigc);padding-top:4px}
-ol.passos b{color:var(--paper)}
-.code{border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -30px #000;background:#0D0E12}
-.bar{display:flex;justify-content:space-between;align-items:center;background:var(--panel2);padding:12px 16px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
-.bar .fname{display:flex;align-items:center;gap:12px;font-family:'JetBrains Mono';color:#D0D0D6}
-.bar .fname .dots{display:flex;gap:6px}.bar .fname .dots i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.bar .fname .dots i:nth-child(2){background:#febc2e}.bar .fname .dots i:nth-child(3){background:#28c840}
-.bar button{background:none;color:var(--sigc);border:1px solid #8e9af555;border-radius:999px;padding:7px 16px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
-.bar button:hover{background:#8e9af51a;transform:translateY(-1px)}
-.bar button.ok{color:var(--ok);border-color:#3dbe8455;background:#3dbe8418}
-pre{margin:0;padding:10px 0;overflow-x:auto;font-size:12.6px;line-height:1.7}
-pre code{display:block;width:max-content;min-width:100%}
-.ln{display:block;position:relative;padding:0 22px 0 60px;border-left:2px solid transparent;transition:background .12s}
-.ln::before{content:attr(data-n);position:absolute;left:0;width:44px;text-align:right;color:#4B4D57;font-size:11.5px;user-select:none}
-.ln:hover{background:#ffffff07}
-.ln.add{background:#4f5fd61f;border-left-color:var(--sigc)}
-.tk-kw{color:#FF7B72}.tk-ty{color:#FFA657}.tk-str{color:#A5D6FF}.tk-fn{color:#D2A8FF}.tk-co{color:#7D8590;font-style:italic}
-.stat{display:flex;justify-content:space-between;gap:12px;background:var(--panel2);padding:10px 16px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
-.stat i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--sigc);margin-right:7px;vertical-align:-1px}
-
-@keyframes rainbow{to{background-position:200% 0,0 0}}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:900px){.cards{grid-template-columns:1fr}}
-.ghcard{position:relative;display:flex;flex-direction:column;gap:14px;min-height:230px;padding:28px;border-radius:18px;text-decoration:none;color:var(--paper);border:2px solid transparent;
-  background-image:linear-gradient(var(--panel),var(--panel)),linear-gradient(90deg,#4F5FD6,#8E9AF5,#3DBE84,#0F9F8F,#B07A1A,#4F5FD6);
-  background-origin:border-box;background-clip:padding-box,border-box;background-size:100% 100%,200% 100%;transition:transform .3s var(--ease)}
-.ghcard:hover{transform:translateY(-4px);animation:rainbow 2.4s linear infinite}
-.ghcard .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#4f5fd622;color:var(--sigc)}
-.ghcard .ic svg{width:22px;height:22px}
-.ghcard small{font:600 11px 'JetBrains Mono',monospace;color:var(--sigc);letter-spacing:.12em;text-transform:uppercase}
-.ghcard b{font:800 26px/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
-.ghcard span{color:var(--mut);font-size:15px}
-.ghcard .arr{position:absolute;top:26px;right:26px;color:var(--mut);font-size:20px;transition:transform .3s var(--ease),color .3s}
-.ghcard:hover .arr{transform:translate(4px,-4px);color:var(--paper)}
-
-footer{position:relative;z-index:1;background:var(--ink);border-top:1px solid var(--line)}
-footer .wrap{padding:64px 32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:center}
-.nomes{display:flex;gap:18px;flex-wrap:wrap;font:700 15px 'Bricolage Grotesque',sans-serif;color:var(--mut)}
-.nomes .dw{display:inline-flex}
-footer small{color:var(--mut2);font-size:13px}
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-  .hero h1 .pal{transform:none}.entra{opacity:1;transform:none}.rv{opacity:1;transform:none}
-}
+.movel .ceu2{position:relative;margin:12px;border-radius:26px;overflow:hidden;min-height:86svh;background:linear-gradient(180deg,#C9D3F7,#DCE3FA 40%,#F9F2E4);padding:28px 22px 200px}
+.movel .logo{position:static}
+.movel h1{margin-top:60px;font-size:46px;line-height:1;font-weight:800}
+.movel h1 span{display:block}.movel h1 span:nth-child(2){color:var(--sig)}
+.movel p{margin-top:18px;color:#3E4252;max-width:32ch}
+.movel .cta{position:static;margin:28px 0 0;display:inline-flex}
+.movel .frente{width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){.dica i,.vivo i{animation:none}}
 </style>
 </head>
 <body>
-<div class="scroll-progress" id="progresso"></div>
 
-<nav class="topnav" aria-label="Navegação">
-  <a class="mk" href="#inicio"><img src="img/logo-simbolo.svg" alt=""><span>Cloud<b>Forge</b></span></a>
-  <div class="segs" aria-hidden="true"><a href="#inicio" class="on"></a><a href="#papeis"></a><a href="#fluxo"></a><a href="#codigo"></a><a href="#abrir"></a></div>
-  <span class="estado"><span class="live"></span>gRPC · Java</span>
-  <div class="icones">
-    <a class="icbtn" href="painel.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7 11l10-4M7 13l10 4"/></svg></span><span class="lb">Painel</span></a>
-    <a class="icbtn" href="apresentacao.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg></span><span class="lb">Slides</span></a>
-    <a class="icbtn" href="https://github.com/jonasssgabriel/CloudForge"><span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 00-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg></span><span class="lb">GitHub</span></a>
-  </div>
-</nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="nuvem" viewBox="0 0 220 90"><path d="M40 88h150a30 30 0 0 0 3-60 42 42 0 0 0-78-14A32 32 0 0 0 66 34 28 28 0 0 0 40 88z"/></symbol>
+    <symbol id="i-painel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.3"/><circle cx="19" cy="6" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M7.2 11l9.6-4M7.2 13l9.6 4"/></g></symbol>
+    <symbol id="i-slides" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></g></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 00-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <!-- primeiro plano: bancos de nuvem e a bigorna da logo, no lugar da grama -->
+    <symbol id="horizonte" viewBox="0 0 1408 300" preserveAspectRatio="xMidYMax slice">
+      <path fill="#8E9AF5" opacity=".55" d="M0 170c70-40 150-52 230-30 50-50 140-62 210-24 60-46 170-46 230 4 70-30 160-24 210 22 60-40 170-44 240 4 70-34 170-30 220 20 30-10 50-12 68-10V300H0z"/>
+      <path fill="#4F5FD6" d="M0 214c60-30 140-34 196-6 46-40 130-44 184-8 60-32 150-28 196 10 58-30 140-28 186 8 60-34 150-32 200 6 50-26 120-24 160 8 60-30 130-30 186 4 40-14 70-16 100-12V300H0z"/>
+      <g transform="translate(1012 92)">
+        <path fill="#2B3485" d="M20 44h214c-8 26-40 40-84 42v22h34v18H78v-18h34V86C70 84 30 70 20 44z"/>
+        <path fill="#2B3485" d="M0 30h70v14H0z" opacity=".9"/>
+        <path fill="#2B3485" d="M60 26h178v20H60z"/>
+        <g fill="#B07A1A"><path class="faisca f1" d="M150 0l7 9-7 9-7-9z"/><path class="faisca f2" d="M176 -18l5 7-5 7-5-7z"/><path class="faisca f3" d="M128 -10l4 6-4 6-4-6z"/></g>
+      </g>
+      <path fill="#2B3485" d="M0 254c80-26 170-28 236-2 70-30 170-30 240 0 70-28 166-28 236 2 68-24 160-26 228 0 70-30 176-30 246 0 64-22 140-22 222 6V300H0z"/>
+    </symbol>
+  </defs>
+</svg>
 
-<main>
-<section id="inicio">
-  <div class="palco" id="palco">
-    <div class="grade"></div>
-    <div class="glow" id="glow"></div>
-    <div class="fantasma" aria-hidden="true">gRPC</div>
-    <div class="hero">
-      <div class="texto" id="texto">
-        <span class="eyebrow entra" style="animation-delay:.1s"><span class="live"></span>Sistemas Paralelos e Distribuídos · 2026/2</span>
-        <h1 aria-label="CloudForge"><span class="linha"><span class="pal" data-danca>Cloud</span></span><span class="linha"><span class="pal" data-danca>Forge</span><span class="pal ponto">.</span></span></h1>
-        <p class="lead entra" style="animation-delay:.7s">Um serviço distribuído com <b>gRPC</b> em que o próprio <b>cliente é o balanceador de carga</b>: reparte as tarefas em rodízio e desvia de quem não está saudável.</p>
-        <div class="ctas entra" style="animation-delay:.85s">
-          <a class="btn btn-accent" href="painel.html">Abrir o painel ao vivo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-          <a class="btn btn-ghost" href="apresentacao.html">Ver os slides <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-        </div>
-        <div class="numeros entra" style="animation-delay:1s">
-          <div><b data-conta="5">0</b><span>processos</span></div>
-          <div><b data-conta="2">0</b><span>instâncias</span></div>
-          <div><b data-conta="9">0</b><span>testes do enunciado</span></div>
-        </div>
+<div class="historia" id="historia">
+ <div class="vista" id="vista">
+  <div class="stage" id="stage">
+   <section class="hero" id="hero">
+    <div class="ceu" id="ceu">
+      <svg class="nuvem" data-v="6"  style="left:80px;top:150px;width:230px;height:94px"><use href="#nuvem"/></svg>
+      <svg class="nuvem" data-v="9"  style="left:1060px;top:120px;width:280px;height:114px;opacity:.7"><use href="#nuvem"/></svg>
+      <svg class="nuvem" data-v="4"  style="left:300px;top:380px;width:170px;height:70px;opacity:.6"><use href="#nuvem"/></svg>
+      <svg class="nuvem" data-v="7"  style="left:980px;top:400px;width:200px;height:82px;opacity:.75"><use href="#nuvem"/></svg>
+      <div class="calor"></div>
+    </div>
+
+    <div class="cartao" id="cartao" aria-label="Animação do rodízio">
+      <div class="c-top">
+        <div class="quem"><img src="img/logo-simbolo.svg" alt=""><div><b>Cliente</b><small>rodízio com Health Check</small></div></div>
+        <span class="vivo"><i></i>modelo</span>
       </div>
+      <svg class="topo" viewBox="0 0 672 262">
+        <path class="lig" d="M98 104 L250 40"/>
+        <path class="lig" id="l1" d="M176 120 L452 70"/>
+        <path class="lig" id="l2" d="M176 150 L452 192"/>
+        <path class="lig" id="hx1" d="M452 92 L422 222"/>
+        <path class="lig" id="hx2" d="M452 210 L422 222"/>
+        <g class="sat"><rect x="250" y="20" width="176" height="40" rx="20"/><text x="268" y="45">ServicoNomes :50050</text></g>
+        <g class="sat"><rect x="250" y="204" width="176" height="40" rx="20"/><text x="268" y="229">Histórico</text><text x="406" y="229" text-anchor="end" id="cg" style="font-weight:700;fill:#141724">#0</text></g>
+        <g class="n" id="ncli"><rect class="b" x="22" y="104" width="154" height="92" rx="16"/><text x="40" y="134">Cliente</text><text class="s" x="40" y="154">próximo:</text><text class="s" x="40" y="176" id="prox" style="fill:#4F5FD6;font-weight:700">srv-50051</text></g>
+        <g class="n" id="ns1"><rect class="b" x="452" y="26" width="198" height="90" rx="16"/><text x="470" y="56">srv-50051</text><text class="k" x="632" y="98" text-anchor="end" id="c1">0</text>
+          <g class="st" id="st1"><rect x="470" y="78" width="70" height="20" rx="10" fill="#2f9e6b1f"/><text x="478" y="92" style="fill:#2F9E6B">SERVING</text></g></g>
+        <g class="n" id="ns2"><rect class="b" x="452" y="148" width="198" height="90" rx="16"/><text x="470" y="178">srv-50052</text><text class="k" x="632" y="220" text-anchor="end" id="c2">0</text>
+          <g class="st" id="st2"><rect x="470" y="200" width="70" height="20" rx="10" fill="#2f9e6b1f"/><text x="478" y="214" style="fill:#2F9E6B">SERVING</text></g>
+          <g id="chave"><rect x="590" y="160" width="40" height="20" rx="10" fill="#2F9E6B" id="chv-f"/><circle cx="620" cy="170" r="7" fill="#fff" id="chv-b"/></g></g>
+        <g id="bolas"></g>
+      </svg>
+      <div class="faixa" id="faixa"><span class="r">sequência</span></div>
+      <div class="cursor" id="cursor"><svg viewBox="0 0 16 16"><path d="M2 1.5l11.5 6.2-5.2 1.3-2.4 4.9z" fill="#4F5FD6" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg><span>health off</span></div>
+      <div class="onda" id="onda"></div>
+    </div>
 
-      <div class="mapa entra" style="animation-delay:.45s" aria-label="Animação do rodízio entre os servidores">
-        <div class="mapa-top"><span class="dots"><i></i><i></i><i></i></span><span>modelo do rodízio · Round Robin + Health Check</span><span id="relogio">--:--:--</span></div>
-        <svg viewBox="0 0 640 400" id="svg">
-          <path class="aresta" d="M150 200 C 230 200, 230 70, 260 70"/>
-          <path class="aresta viva" id="e-s1" d="M150 190 C 300 190, 360 120, 440 120"/>
-          <path class="aresta viva" id="e-s2" d="M150 210 C 300 210, 360 280, 440 280"/>
-          <path class="aresta" id="e-h1" d="M540 150 C 540 330, 470 340, 400 352"/>
-          <path class="aresta" id="e-h2" d="M540 310 C 540 340, 470 352, 400 352"/>
-          <g class="no" id="n-nomes"><rect x="260" y="40" width="170" height="60" rx="12"/><text x="276" y="66">ServicoNomes</text><text class="sub" x="276" y="86">:50050 · onde?</text></g>
-          <g class="no cliente" id="n-cli"><rect x="20" y="150" width="130" height="100" rx="14"/><text x="36" y="178">Cliente</text><text class="sub" x="36" y="198">rodízio</text>
-            <g class="ponteiro" id="ponteiro"><rect x="36" y="210" width="98" height="26" rx="7" fill="#4F5FD6"/><text x="47" y="227" style="font:700 11px 'JetBrains Mono';fill:#fff" id="ptxt">→ srv-50051</text></g></g>
-          <g class="no" id="n-s1"><rect x="440" y="80" width="180" height="76" rx="14"/><text x="456" y="106">srv-50051</text><text class="sub" x="456" y="124">tarefa #</text><text class="cont" x="588" y="138" text-anchor="end" id="c-s1">0</text>
-            <g class="pill" id="p-s1"><rect x="456" y="132" width="70" height="16" rx="8" fill="#3dbe8426"/><text x="463" y="143.5" fill="#7EDBB0">SERVING</text></g></g>
-          <g class="no" id="n-s2"><rect x="440" y="240" width="180" height="76" rx="14"/><text x="456" y="266">srv-50052</text><text class="sub" x="456" y="284">tarefa #</text><text class="cont" x="588" y="298" text-anchor="end" id="c-s2">0</text>
-            <g class="pill" id="p-s2"><rect x="456" y="292" width="70" height="16" rx="8" fill="#3dbe8426"/><text x="463" y="303.5" fill="#7EDBB0">SERVING</text></g></g>
-          <g class="no" id="n-h"><rect x="230" y="326" width="170" height="56" rx="12"/><text x="246" y="350">Histórico</text><text class="sub" x="246" y="369">global #</text><text class="cont" x="386" y="370" text-anchor="end" id="c-h" style="font-size:20px">0</text></g>
-          <g id="bolas"></g>
-        </svg>
-        <div class="faixa" id="faixa"><span class="rot">sequência</span></div>
-        <div class="log" id="log" aria-live="off"></div>
+    <svg class="frente" id="frente" viewBox="0 0 1408 300" preserveAspectRatio="xMidYMax slice"><use href="#horizonte"/></svg>
+
+    <nav class="nav" id="nav">
+      <a class="logo" id="logo" href="#"><img src="img/logo-simbolo.svg" alt=""><span>Cloud<b>Forge</b></span></a>
+      <div class="pill">
+        <a class="pb on" href="painel.html"><svg><use href="#i-painel"/></svg>Painel</a>
+        <a class="pb" href="apresentacao.html"><svg><use href="#i-slides"/></svg>Slides</a>
+        <a class="pb" href="https://github.com/jonasssgabriel/CloudForge"><svg><use href="#i-git"/></svg>Código</a>
       </div>
+      <a class="dir" href="apresentacao.html">Ver os slides <svg width="14" height="14"><use href="#i-seta"/></svg></a>
+    </nav>
+
+    <div class="selo" id="selo"><i></i><span class="mono">gRPC · Java</span>Sistemas Paralelos e Distribuídos</div>
+    <h1 class="h1 disp" id="h1"><span>Tarefas em rodízio.</span><span>Falhas desviadas.</span><span>O cliente decide.</span></h1>
+    <a class="cta" id="cta" href="painel.html">Ver o rodízio ao vivo <svg><use href="#i-seta"/></svg></a>
+    <div class="dica" id="dica"><i></i></div>
+    <h2 class="h2 disp" id="h2"><span>Cada peça sabe</span><span>o seu lugar.</span></h2>
+   </section>
+
+   <section class="painel" id="painel">
+    <div class="abas" id="abas">
+      <div class="aba" id="a0" style="left:40px"><b>Descoberta</b><small>:50050</small></div>
+      <div class="aba off" id="a1" style="left:270px"><b>Saúde e prazo</b><small>2 s · 3 s</small></div>
+      <div class="aba off" id="a2" style="left:480px"><b>Histórico global</b><small>:50060</small></div>
+      <div class="barra" style="left:0;width:232px"><i id="b0"></i></div>
+      <div class="barra" style="left:232px;width:210px"><i id="b1"></i></div>
+      <div class="barra" style="left:442px;width:255px"><i id="b2"></i></div>
     </div>
-    <a class="cue" href="#papeis">Role <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+    <div class="texto" id="t0"><h3>Descoberta</h3><p>Cada servidor se registra no serviço de nomes ao subir. O cliente pergunta quem está no ar: nenhuma porta de servidor escrita no código.</p></div>
+    <div class="texto" id="t1"><h3>Saúde e prazo</h3><p>Antes de cada tarefa, um Health Check de 2 s. Quem não responde SERVING é pulado, e a tarefa tem 3 s para voltar.</p></div>
+    <div class="texto" id="t2"><h3>Histórico global</h3><p>Cada instância conta só o que processou. O número global vem de um lugar só, então nunca se repete.</p><a href="painel.html">Ver o rodízio ao vivo <svg width="16" height="16"><use href="#i-seta"/></svg></a></div>
+   </section>
+
+   <section class="figura" id="figura">
+    <svg class="nuvem" style="position:absolute;left:40px;top:40px;width:180px;height:74px;fill:#fff;opacity:.8"><use href="#nuvem"/></svg>
+    <svg class="nuvem" style="position:absolute;left:470px;top:70px;width:200px;height:82px;fill:#fff;opacity:.7"><use href="#nuvem"/></svg>
+    <div class="vidro" id="v0"><h4>NomesService.Listar</h4>
+      <div class="lin" style="top:56px"><span class="ic">1</span>srv-50051<small>localhost:50051</small></div>
+      <div class="lin" style="top:110px"><span class="ic">2</span>srv-50052<small>localhost:50052</small></div>
+      <div class="lin" style="top:164px"><span class="ic">3</span>historico<small>localhost:50060</small></div>
+      <div class="nota" style="bottom:22px">um canal e um stub por servidor, criados uma vez</div>
+    </div>
+    <div class="vidro" id="v1"><h4>Health.Check · ExecutarTarefa</h4>
+      <div class="lin" style="top:56px">srv-50051<small><span class="tag ok">SERVING</span></small></div>
+      <div class="lin" style="top:110px">srv-50052<small><span class="tag no">NOT_SERVING</span></small></div>
+      <div class="prazo" style="top:182px"><b>Health.Check</b><small>prazo 2 s</small><div class="t"><i id="pz1"></i></div></div>
+      <div class="prazo" style="top:248px"><b>Tarefa com atraso 5000</b><small id="pzr">prazo 3 s</small><div class="t"><i class="lento" id="pz2"></i></div></div>
+    </div>
+    <div class="vidro" id="v2"><h4>HistoricoService.Registrar</h4>
+      <div class="chips">
+        <div class="chip a"><b>#1</b><small>srv-50051</small></div><div class="chip b"><b>#2</b><small>srv-50052</small></div><div class="chip a"><b>#3</b><small>srv-50051</small></div>
+        <div class="chip b"><b>#4</b><small>srv-50052</small></div><div class="chip a"><b>#5</b><small>srv-50051</small></div><div class="chip b"><b>#6</b><small>srv-50052</small></div>
+        <div class="chip a"><b>#7</b><small>srv-50051</small></div><div class="chip a"><b>#8</b><small>srv-50051</small></div><div class="chip b"><b>#9</b><small>srv-50052</small></div>
+      </div>
+      <div class="nota">gerado com synchronized num único processo</div>
+    </div>
+    <svg class="frente2" viewBox="0 0 1408 300" preserveAspectRatio="xMidYMax slice"><use href="#horizonte"/></svg>
+   </section>
+  </div>
+ </div>
+</div>
+
+<!-- celular -->
+<section class="movel">
+  <div class="ceu2">
+    <a class="logo" href="#"><img src="img/logo-simbolo.svg" alt=""><span>Cloud<b>Forge</b></span></a>
+    <h1 class="disp"><span>Tarefas em rodízio.</span><span>Falhas desviadas.</span><span>O cliente decide.</span></h1>
+    <p>Serviço distribuído com gRPC: o cliente reparte as tarefas entre os servidores e desvia de quem não está saudável.</p>
+    <a class="cta" href="painel.html">Ver o rodízio ao vivo <svg width="16" height="16"><use href="#i-seta"/></svg></a>
+    <svg class="frente" viewBox="0 0 1408 300" preserveAspectRatio="xMidYMax slice" style="position:absolute;left:0;bottom:0;height:180px"><use href="#horizonte"/></svg>
   </div>
 </section>
 
-<section id="papeis">
-  <div class="wrap">
-    <div class="cab rv"><div><span class="eyebrow">O que foi implementado</span><h2>Três perguntas,<br>três peças.</h2></div><p>O enunciado separa bem os papéis, e o código segue essa divisão. Nenhuma porta de servidor está escrita no cliente: tudo é descoberto em tempo de execução.</p></div>
-    <div class="filerows">
-      <div class="filerow rv"><span class="idx">01</span><div><span class="q">Onde estão?</span><h3>Serviço de nomes</h3></div><p>Cada instância se registra na porta <code>50050</code> ao subir. O cliente pede a lista e cria um canal e um stub por servidor, uma única vez.</p><span class="arr">→</span></div>
-      <div class="filerow rv"><span class="idx">02</span><div><span class="q">Quais estão saudáveis?</span><h3>Health Check</h3></div><p>Serviço padrão <code>grpc.health.v1.Health</code>. <code>health off</code> no console vira NOT_SERVING e o cliente passa a pular a instância.</p><span class="arr">→</span></div>
-      <div class="filerow rv"><span class="idx">03</span><div><span class="q">Para qual vai?</span><h3>Round Robin</h3></div><p>Feito no cliente, sem o balanceador pronto do gRPC. Só o avanço do índice é <code>synchronized</code>; a chamada de rede fica fora do bloqueio.</p><span class="arr">→</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="fluxo">
-  <div class="wrap">
-    <div class="cab rv"><div><span class="eyebrow">Como funciona</span><h2>O caminho de<br>uma tarefa.</h2></div><p>Do registro ao número global: cada etapa é uma chamada gRPC com prazo. Se o servidor demora, o cliente recebe DEADLINE_EXCEEDED e continua funcionando.</p></div>
-    <div class="simflow rv" id="simflow">
-      <div class="simnode"><span class="simico">1</span><b>Registrar</b><code>NomesService</code><p>a instância avisa que está no ar</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">2</span><b>Listar</b><code>NomesService</code><p>o cliente descobre os servidores</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">3</span><b>Health.Check</b><code>prazo 2 s</code><p>o próximo do rodízio está saudável?</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">4</span><b>ExecutarTarefa</b><code>prazo 3 s</code><p>fatorial, soma e média ou hash</p></div><div class="simarrow"></div>
-      <div class="simnode"><span class="simico">5</span><b>Histórico</b><code>HistoricoService</code><p>número global único, sem repetir</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="codigo">
-  <div class="wrap codigo">
-    <div class="rv">
-      <span class="eyebrow">O coração do código</span>
-      <h2 style="font-size:clamp(40px,5vw,62px);font-weight:800;line-height:.95;margin-top:16px">Rodízio com<br>Health Check.</h2>
-      <ol class="passos">
-        <li><span><b>avancarIndice</b> é a única região crítica: 20 envios simultâneos nunca pegam a mesma posição.</span></li>
-        <li><span>Cada envio avança o índice <b>uma vez</b> e testa cada servidor uma vez a partir dali.</span></li>
-        <li><span>O <b>Health.Check</b> é rede, por isso fica fora do bloqueio, com prazo de 2 segundos.</span></li>
-        <li><span>Ninguém saudável? Devolve <b>null</b> e a tela avisa, sem laço infinito.</span></li>
-      </ol>
-    </div>
-    <div class="code rv">
-      <div class="bar"><span class="fname"><span class="dots"><i></i><i></i><i></i></span>TelaCliente.java</span><button type="button" id="copiar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span>Copiar</span></button></div>
-      <pre><code id="cod"><span class="ln" data-n="140"><span class="tk-co">// região crítica curta: só o avanço do índice, sem chamada de rede</span></span><span class="ln add" data-n="141"><span class="tk-kw">private</span> <span class="tk-kw">synchronized</span> <span class="tk-kw">int</span> <span class="tk-fn">avancarIndice</span>(<span class="tk-kw">int</span> tamanho) {</span><span class="ln" data-n="142">    <span class="tk-kw">int</span> atual = indice % tamanho;     <span class="tk-co">// % protege quando a lista diminui</span></span><span class="ln" data-n="143">    indice = (atual + 1) % tamanho;   <span class="tk-co">// índice circular: 0, 1, 0, 1, ...</span></span><span class="ln" data-n="144">    <span class="tk-kw">return</span> atual;</span><span class="ln" data-n="145">}</span><span class="ln" data-n="146"> </span><span class="ln" data-n="147"><span class="tk-co">// Round Robin com Health Check. Sem synchronized: o Health.Check (rede) fica fora do bloqueio</span></span><span class="ln" data-n="148"><span class="tk-kw">private</span> <span class="tk-ty">Servidor</span> <span class="tk-fn">escolherServidor</span>() {</span><span class="ln" data-n="149">    <span class="tk-ty">List</span>&lt;<span class="tk-ty">Servidor</span>&gt; atual = servidores;   <span class="tk-co">// pega a lista uma vez e usa só ela</span></span><span class="ln" data-n="150">    <span class="tk-kw">if</span> (atual.<span class="tk-fn">isEmpty</span>()) {</span><span class="ln" data-n="151">        <span class="tk-kw">return</span> <span class="tk-kw">null</span>;</span><span class="ln" data-n="152">    }</span><span class="ln" data-n="153">    <span class="tk-co">// cada envio avança o rodízio uma vez só; a partir dali testa cada servidor uma vez</span></span><span class="ln" data-n="154">    <span class="tk-co">// (com várias threads juntas, avançar a cada tentativa podia testar o mesmo servidor duas vezes)</span></span><span class="ln add" data-n="155">    <span class="tk-kw">int</span> inicio = <span class="tk-fn">avancarIndice</span>(atual.<span class="tk-fn">size</span>());</span><span class="ln" data-n="156">    <span class="tk-kw">for</span> (<span class="tk-kw">int</span> tentativa = 0; tentativa &lt; atual.<span class="tk-fn">size</span>(); tentativa++) {</span><span class="ln" data-n="157">        <span class="tk-ty">Servidor</span> s = atual.<span class="tk-fn">get</span>((inicio + tentativa) % atual.<span class="tk-fn">size</span>());</span><span class="ln" data-n="158">        <span class="tk-kw">try</span> {</span><span class="ln add" data-n="159">            <span class="tk-ty">HealthCheckResponse</span> r = s.<span class="tk-fn">health</span>()</span><span class="ln add" data-n="160">                    .<span class="tk-fn">withDeadlineAfter</span>(PRAZO_HEALTH_SEGUNDOS, <span class="tk-ty">TimeUnit</span>.SECONDS)</span><span class="ln add" data-n="161">                    .<span class="tk-fn">check</span>(<span class="tk-ty">HealthCheckRequest</span>.<span class="tk-fn">newBuilder</span>().<span class="tk-fn">setService</span>(<span class="tk-str">""</span>).<span class="tk-fn">build</span>());</span><span class="ln add" data-n="162">            <span class="tk-kw">if</span> (r.<span class="tk-fn">getStatus</span>() == <span class="tk-ty">HealthCheckResponse</span>.<span class="tk-ty">ServingStatus</span>.SERVING) {</span><span class="ln add" data-n="163">                <span class="tk-kw">return</span> s;   <span class="tk-co">// saudável: envia a requisição para este</span></span><span class="ln" data-n="164">            }</span><span class="ln" data-n="165">            <span class="tk-fn">log</span>(<span class="tk-str">"Pulou "</span> + s.<span class="tk-fn">inst</span>().<span class="tk-fn">getId</span>() + <span class="tk-str">": "</span> + r.<span class="tk-fn">getStatus</span>(), AMARELO);</span><span class="ln" data-n="166">        } <span class="tk-kw">catch</span> (<span class="tk-ty">StatusRuntimeException</span> e) {</span><span class="ln" data-n="167">            <span class="tk-co">// fora do ar ou deadline estourado: tenta o próximo</span></span><span class="ln" data-n="168">            <span class="tk-fn">log</span>(<span class="tk-str">"Pulou "</span> + s.<span class="tk-fn">inst</span>().<span class="tk-fn">getId</span>() + <span class="tk-str">": "</span> + e.<span class="tk-fn">getStatus</span>().<span class="tk-fn">getCode</span>(), AMARELO);</span><span class="ln" data-n="169">        }</span><span class="ln" data-n="170">    }</span><span class="ln add" data-n="171">    <span class="tk-kw">return</span> <span class="tk-kw">null</span>;   <span class="tk-co">// testou todos e nenhum está saudável</span></span><span class="ln" data-n="172">}</span></code></pre>
-      <div class="stat"><span><i></i>linhas mais importantes</span><span class="mono">linhas 140–172</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="abrir">
-  <div class="wrap">
-    <div class="cab rv"><div><span class="eyebrow">Veja funcionando</span><h2>Escolha por<br>onde começar.</h2></div><p>O painel roda aqui no navegador em modo simulado, com as mesmas regras. Ao vivo, ele mostra as chamadas gRPC reais dos servidores rodando no NetBeans.</p></div>
+<section class="fim">
+  <div class="in">
+    <h2 class="disp">Veja funcionando,<br><span>do jeito que preferir.</span></h2>
     <div class="cards">
-      <a class="ghcard rv" href="painel.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7 11l10-4M7 13l10 4"/></svg></span><small>Painel</small><b>O rodízio acontecendo</b><span>Os 9 testes do enunciado, passo a passo. Tecla A roda todos.</span><span class="arr">↗</span></a>
-      <a class="ghcard rv" href="apresentacao.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg></span><small>Slides</small><b>A apresentação</b><span>13 slides: arquitetura, código e testes. ← → navega, F tela cheia.</span><span class="arr">↗</span></a>
-      <a class="ghcard rv" href="https://github.com/jonasssgabriel/CloudForge"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></span><small>Código</small><b>No GitHub</b><span>Os quatro projetos do NetBeans, o contrato .proto e o README.</span><span class="arr">↗</span></a>
+      <a class="card" href="painel.html"><small>Painel</small><b>O rodízio acontecendo</b><span>Os 9 testes do enunciado, um por vez. Tecla A roda todos.</span><span class="seta">↗</span></a>
+      <a class="card" href="apresentacao.html"><small>Slides</small><b>A apresentação</b><span>← → para navegar, F para tela cheia.</span><span class="seta">↗</span></a>
+      <a class="card" href="https://github.com/jonasssgabriel/CloudForge"><small>Código</small><b>No GitHub</b><span>Os quatro projetos do NetBeans e o contrato .proto.</span><span class="seta">↗</span></a>
     </div>
+    <div class="rodape"><span><b>Jonas Gabriel · Lucas · Luis</b></span><span>Sistemas Paralelos e Distribuídos · CEULP/ULBRA · 2026/2</span></div>
   </div>
 </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="nomes"><span class="dw" data-danca>Jonas Gabriel</span><span>·</span><span class="dw" data-danca>Lucas</span><span>·</span><span class="dw" data-danca>Luis</span></div>
-    <small>Sistemas Paralelos e Distribuídos · CEULP/ULBRA · 2026/2</small>
-  </div>
-</footer>
 
 <script>
 (function(){
-  var reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var $ = function(s){return document.querySelector(s)};
+  var W=1440,H=900, reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(id){return document.getElementById(id)};
+  var stage=$('stage'),hist=$('historia'),hero=$('hero'),nav=$('nav'),logo=$('logo'),selo=$('selo'),h1s=[].slice.call($('h1').children),cta=$('cta'),dica=$('dica'),
+      h2=$('h2'),h2s=[].slice.call(h2.children),cartao=$('cartao'),cursor=$('cursor'),onda=$('onda'),painel=$('painel'),abas=$('abas'),figura=$('figura'),
+      nuvens=[].slice.call(document.querySelectorAll('#ceu .nuvem')),faiscas=[].slice.call(document.querySelectorAll('#frente .faisca')),frente=$('frente');
+  var A=[$('a0'),$('a1'),$('a2')],B=[$('b0'),$('b1'),$('b2')],T=[$('t0'),$('t1'),$('t2')],V=[$('v0'),$('v1'),$('v2')];
+  function cl(x){return x<0?0:x>1?1:x} function p(t,a,b){return cl((t-a)/(b-a))}
+  function eo(x){return 1-Math.pow(1-x,3)} function eio(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+  function blur(el,k,amt,dy,o){el.style.opacity=(o==null?k:k*o).toFixed(3);el.style.filter='blur('+((1-k)*(amt||14)).toFixed(2)+'px)';el.style.transform='translateY('+((1-k)*12+(dy||0)).toFixed(2)+'px)'}
 
-  // letras que dançam no hover (apoio ao código)
-  document.querySelectorAll('[data-danca]').forEach(function(el){
-    var t = el.textContent; el.textContent = '';
-    for (var i=0;i<t.length;i++){ var s=document.createElement('span'); s.className='dl'; s.textContent=t[i]===' '?' ':t[i]; el.appendChild(s); }
-    if (reduz) return;
-    el.querySelectorAll('.dl').forEach(function(l){
-      l.addEventListener('mouseenter',function(){ l.classList.remove('a1','a2','a3','a4'); void l.offsetWidth; l.classList.add('a'+(1+Math.floor(Math.random()*4))); });
-      l.addEventListener('animationend',function(e){ if(/^d-/.test(e.animationName)) l.classList.remove('a1','a2','a3','a4'); });
+  // escala o palco 1440x900 para caber na tela
+  var z=1; function fit(){ z=Math.min(innerWidth/W,innerHeight/H); stage.style.transform='translate('+((innerWidth-W*z)/2).toFixed(1)+'px,'+((innerHeight-H*z)/2).toFixed(1)+'px) scale('+z+')'; }
+  addEventListener('resize',fit); fit();
+
+  // estado de saúde do srv-50052 vem da rolagem (o cursor "digita" health off)
+  var saude2='SERVING';
+  function setSaude(v){
+    if(v===saude2) return; saude2=v; var ok=v==='SERVING';
+    var g=$('st2'); g.querySelector('rect').setAttribute('fill',ok?'#2f9e6b1f':'#c98a1e24'); g.querySelector('rect').setAttribute('width',ok?70:96);
+    var tx=g.querySelector('text'); tx.textContent=v; tx.style.fill=ok?'#2F9E6B':'#C98A1E';
+    $('chv-f').setAttribute('fill',ok?'#2F9E6B':'#C9CBD6'); $('chv-b').setAttribute('cx',ok?620:600);
+  }
+
+  function render(t,s){
+    // ---- abertura: o cartão do céu cresce, menu, selo, título linha por linha, botão, o cartão sobe de trás das nuvens
+    var cresce=eo(p(t,.1,.95)), dobra=eio(p(s,.56,.68));
+    hero.style.height=(868*cresce-618*dobra).toFixed(1)+'px';
+    frente.style.transform='translateY('+(dobra*300).toFixed(1)+'px)'; frente.style.opacity=(1-dobra).toFixed(3);
+    nav.style.opacity=eo(p(t,.7,1.05)).toFixed(3);
+    logo.style.transform='scale('+(.86+.14*eo(p(t,.7,1.15))).toFixed(3)+')';
+    var sai=1-eio(p(s,.015,.1)), sobe=-120*eio(p(s,0,.12));
+    blur(selo,eo(p(t,.9,1.25)),14,sobe*1.2,sai);
+    blur(h1s[0],eo(p(t,1.05,1.6)),14,sobe,sai); blur(h1s[1],eo(p(t,1.25,1.8)),14,sobe*.9,sai); blur(h1s[2],eo(p(t,1.45,2)),14,sobe*.8,sai);
+    blur(cta,eo(p(t,1.75,2.15)),14,sobe*.7,sai);
+    dica.style.opacity=(p(t,2.2,2.6)*(1-p(s,0,.015))).toFixed(3);
+    // ---- rolagem 1: o texto sai e o cartão do rodízio sobe para o centro
+    var ap=eo(p(t,1.2,2)), sob=eio(p(s,.02,.16)), afunda=eio(p(s,.5,.58));
+    cartao.style.transform='translateY('+(140*(1-ap)-330*sob+380*afunda).toFixed(1)+'px) scale('+(1+sob*.06).toFixed(4)+')';
+    cartao.style.opacity=(ap*(1-p(s,.53,.58))).toFixed(3);
+    // ---- rolagem 2: o cursor vai até o srv-50052 e desliga a saúde
+    var ck=eio(p(s,.2,.31)); cursor.style.opacity=(eo(p(s,.18,.22))*(1-p(s,.44,.48))).toFixed(3);
+    cursor.style.transform='translate('+(300+310*ck).toFixed(1)+'px,'+(360-130*ck).toFixed(1)+'px)';
+    var cl2=p(s,.31,.36); onda.style.left='620px'; onda.style.top='232px'; onda.style.opacity=(cl2>0&&cl2<1?1-cl2:0).toFixed(3); onda.style.transform='scale('+(.6+cl2*1.6).toFixed(3)+')';
+    setSaude(s>.31&&s<.56?'NOT_SERVING':'SERVING');
+    // ---- rolagem 3: o céu dobra e vira faixa; entra o segundo título
+    h2.style.opacity=s>.6?1:0; blur(h2s[0],eo(p(s,.62,.67))); blur(h2s[1],eo(p(s,.64,.69)));
+    var fk=eo(p(s,.66,.74)); figura.style.opacity=fk.toFixed(3); figura.style.filter='blur('+((1-fk)*10).toFixed(2)+'px)';
+    painel.style.opacity=eo(p(s,.67,.73)).toFixed(3); abas.style.opacity=eo(p(s,.69,.75)).toFixed(3);
+    // ---- rolagem 4: três abas, uma ideia em cada
+    var faixas=[[.73,.82],[.82,.91],[.91,1]];
+    faixas.forEach(function(f,i){
+      var dentro=eo(p(s,f[0],f[0]+.03)), fora=i<2?eio(p(s,f[1]-.015,f[1]+.015)):0, k=dentro*(1-fora);
+      T[i].style.opacity=k.toFixed(3); T[i].style.transform='translateY('+((1-dentro)*12-fora*14).toFixed(1)+'px)'; T[i].style.filter='blur('+((1-dentro)*6+fora*8).toFixed(2)+'px)';
+      V[i].style.opacity=k.toFixed(3); V[i].style.transform='translateY('+((1-dentro)*16).toFixed(1)+'px) scale('+(.97+dentro*.03-fora*.03).toFixed(4)+')';
+      A[i].classList.toggle('off',i!==(s<.82?0:s<.91?1:2));
+      B[i].style.width=(p(s,f[0],f[1])*100).toFixed(2)+'%';
+      var itens=[].slice.call(V[i].querySelectorAll('.lin,.prazo,.chip,.nota'));
+      itens.forEach(function(el,j){ var q=eo(p(s,f[0]+.01+j*.006,f[0]+.03+j*.006)); el.style.opacity=q.toFixed(3); el.style.transform='translateY('+((1-q)*10).toFixed(1)+'px)'; });
     });
-  });
-
-  // contadores
-  document.querySelectorAll('[data-conta]').forEach(function(b){
-    var alvo=+b.dataset.conta; if(reduz){b.textContent=alvo;return;}
-    var t0=null; setTimeout(function(){ requestAnimationFrame(function f(t){ t0=t0||t; var p=Math.min(1,(t-t0)/900); b.textContent=Math.round(alvo*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(f); }); },1100);
-  });
-
-  // botões magnéticos (SoluCode)
-  if (!reduz && matchMedia('(hover: hover) and (pointer: fine)').matches){
-    document.querySelectorAll('.btn, .icbtn').forEach(function(el){
-      el.addEventListener('pointermove',function(e){ var r=el.getBoundingClientRect(); var dx=(e.clientX-(r.left+r.width/2))/(r.width/2), dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
-        el.style.transition='transform .45s cubic-bezier(.16,1,.3,1)'; el.style.transform='translate('+(dx*7).toFixed(1)+'px,'+(dy*5).toFixed(1)+'px)'; });
-      el.addEventListener('pointerleave',function(){ el.style.transform=''; });
-    });
-  }
-
-  // progresso de leitura, hero que recua e segmentos da barra
-  var palco=$('#palco'), prog=$('#progresso'), segs=[].slice.call(document.querySelectorAll('.segs a'));
-  var secs=['inicio','papeis','fluxo','codigo','abrir'].map(function(id){return document.getElementById(id)});
-  function rolar(){
-    var h=document.documentElement, max=h.scrollHeight-innerHeight, y=scrollY;
-    prog.style.transform='scaleX('+(max>0?y/max:0)+')';
-    if(!reduz && innerWidth>1020){ var p=Math.min(1,y/innerHeight); palco.style.transform='translateY('+(-9*p)+'%) scale('+(1-.08*p)+')'; palco.style.opacity=1-.75*p; }
-    var atual=0; secs.forEach(function(s,i){ if(s.getBoundingClientRect().top<innerHeight*.45) atual=i; });
-    segs.forEach(function(a,i){a.classList.toggle('on',i===atual)});
-  }
-  addEventListener('scroll',rolar,{passive:true}); rolar();
-
-  // revelar ao rolar, em cascata
-  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{threshold:.15});
-  document.querySelectorAll('.rv').forEach(function(el){
-    var irmaos=[].slice.call(el.parentNode.children).filter(function(x){return x.classList.contains('rv')});
-    el.style.transitionDelay=(irmaos.indexOf(el)*.08)+'s'; io.observe(el);
-  });
-
-  // fluxo de etapas acendendo em sequência (apoio ao código)
-  var nos=[].slice.call(document.querySelectorAll('.simnode')), setas=[].slice.call(document.querySelectorAll('.simarrow')), passo=-1;
-  function fluxo(){
-    passo=(passo+1)%(nos.length+2);
-    nos.forEach(function(n,i){ n.classList.toggle('ativo',i===passo); n.classList.toggle('ok',i<passo); });
-    setas.forEach(function(s,i){ s.classList.toggle('on',i<passo); });
-  }
-  if(!reduz){ fluxo(); setInterval(fluxo,1300); } else nos.forEach(function(n){n.classList.add('ok')});
-
-  // copiar o código
-  $('#copiar').addEventListener('click',function(){ var b=this; navigator.clipboard.writeText($('#cod').innerText).then(function(){ b.classList.add('ok'); b.querySelector('span').textContent='Copiado'; setTimeout(function(){b.classList.remove('ok'); b.querySelector('span').textContent='Copiar';},1800); }); });
-
-  // relógio do mapa
-  function relogio(){ $('#relogio').textContent=new Date().toLocaleTimeString('pt-BR'); } relogio(); setInterval(relogio,1000);
-
-  // ---------- modelo do rodízio: mesmas regras do TelaCliente ----------
-  var NS='http://www.w3.org/2000/svg', bolas=$('#bolas'), log=$('#log'), faixa=$('#faixa');
-  var srv=[{id:'srv-50051',n:'51',cls:'s1',saude:'SERVING',cont:0,el:'s1'},{id:'srv-50052',n:'52',cls:'s2',saude:'SERVING',cont:0,el:'s2'}];
-  var indice=0, global=0, pedidos=0, TAREFAS=[['5! = 120','CALCULO 5'],['soma = 6.0 | média = 2.0','1,2,3'],['3! = 6','CALCULO 3'],['hash 2cf24db…','HASH ola'],['7! = 5040','CALCULO 7']];
-  function hora(){ return new Date().toLocaleTimeString('pt-BR'); }
-  function escreve(txt,cls){ var d=document.createElement('div'); d.className=cls; d.innerHTML='<span>'+hora()+'</span> '+txt; log.appendChild(d); while(log.children.length>4) log.removeChild(log.firstChild); }
-  function marca(cls,txt){ var i=document.createElement('i'); i.className=cls; i.textContent=txt; faixa.appendChild(i); while(faixa.querySelectorAll('i').length>12) faixa.removeChild(faixa.querySelector('i')); }
-  function viaja(path,cor,ms,volta){
-    return new Promise(function(ok){
-      var p=$(path), L=p.getTotalLength(), c=document.createElementNS(NS,'circle'); c.setAttribute('r',7); c.setAttribute('fill',cor); c.setAttribute('class','bola'); c.style.color=cor; bolas.appendChild(c);
-      var t0=null; requestAnimationFrame(function f(t){ t0=t0||t; var k=Math.min(1,(t-t0)/ms); k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; var pt=p.getPointAtLength(volta?L*(1-k):L*k); c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y); if(k<1) requestAnimationFrame(f); else { c.remove(); ok(); } });
-    });
-  }
-  function pinta(s){ var g=$('#p-'+s.el), r=g.querySelector('rect'), t=g.querySelector('text'); var ok=s.saude==='SERVING';
-    g.style.setProperty('--pf',ok?'#3dbe8426':'#e0a43c2e'); g.style.setProperty('--pt',ok?'#7EDBB0':'#E0A43C'); r.setAttribute('width',ok?70:100); t.textContent=s.saude; }
-  function acende(id,cls){ var n=$(id); n.classList.add(cls); setTimeout(function(){n.classList.remove(cls)},700); }
-  function espera(ms){ return new Promise(function(r){setTimeout(r,ms)}); }
-  function avancarIndice(){ var a=indice%srv.length; indice=(a+1)%srv.length; return a; }
-  function mostraPonteiro(){ $('#ptxt').textContent='→ '+srv[indice].id; }
-
-  async function envio(){
-    pedidos++;
-    // a cada 9 pedidos o srv-50052 fica NOT_SERVING por 3 pedidos (como o comando health off / health on)
-    if (pedidos%9===5){ srv[1].saude='NOT_SERVING'; pinta(srv[1]); escreve('[srv-50052] health off','inf'); await espera(500); }
-    if (pedidos%9===8){ srv[1].saude='SERVING'; pinta(srv[1]); escreve('[srv-50052] health on','inf'); await espera(500); }
-    var ini=avancarIndice(); mostraPonteiro();
-    for (var t=0;t<srv.length;t++){
-      var s=srv[(ini+t)%srv.length], ar='#e-'+s.el;
-      await viaja(ar,'#8E9AF5',650);
-      var saudavel=s.saude==='SERVING';
-      await viaja(ar,saudavel?'#3DBE84':'#E0A43C',550,true);
-      if(!saudavel){ acende('#n-'+s.el,'pulou'); escreve('Pulou '+s.id+': NOT_SERVING','pul'); marca('x','✕'+s.n); continue; }
-      var tk=TAREFAS[pedidos%TAREFAS.length];
-      await viaja(ar,'#4F5FD6',800);
-      s.cont++; $('#c-'+s.el).textContent=s.cont; acende('#n-'+s.el,'aceso');
-      await viaja('#e-h'+(s.el==='s1'?1:2),'#B07A1A',700);
-      global++; $('#c-h').textContent=global; acende('#n-h','aceso');
-      await viaja(ar,'#3DBE84',650,true);
-      escreve('Respondeu '+s.id+' | tarefa #'+s.cont+' | global #'+global+' | '+tk[0],'ok'); marca(s.cls,s.n);
-      return;
+    $('pz1').style.width=(eo(p(s,.85,.88))*48)+'%';
+    var lento=p(s,.86,.9); $('pz2').style.width=(lento*100)+'%';
+    $('pzr').innerHTML=lento>=1?'<span class="tag er">DEADLINE_EXCEEDED</span>':'prazo 3 s';
+    // nuvens à deriva e faíscas da bigorna (contínuas)
+    if(!reduz){
+      nuvens.forEach(function(n){ var v=+n.dataset.v; n.style.transform='translateX('+(Math.sin(t*v/60)*40).toFixed(1)+'px)'; });
+      faiscas.forEach(function(f,i){ var c=((t*.55+i*.33)%1); f.style.transform='translateY('+(-c*40).toFixed(1)+'px)'; f.style.opacity=(1-c).toFixed(2); });
     }
-    escreve('Nenhum servidor disponível','pul');
   }
-  if(!reduz){ escreve('Serviço de nomes informou 2 servidor(es) e o serviço de histórico.','inf');
-    (async function laco(){ await espera(1400); while(true){ if(!document.hidden) await envio(); await espera(700); } })();
-  } else { escreve('Serviço de nomes informou 2 servidor(es) e o serviço de histórico.','inf'); }
+
+  // ---------- rodízio no cartão: mesmas regras do TelaCliente ----------
+  var NS='http://www.w3.org/2000/svg', bolas=$('bolas'), faixa=$('faixa');
+  var srv=[{id:'srv-50051',n:'51',cl:'a',ln:'#l1',hl:"#hx1",no:'ns1',c:'c1',cont:0},{id:'srv-50052',n:'52',cl:'b',ln:'#l2',hl:"#hx2",no:'ns2',c:'c2',cont:0}];
+  var indice=0, global=0;
+  function avancarIndice(){ var a=indice%2; indice=(a+1)%2; return a; }
+  function marca(cls,txt){ var i=document.createElement('i'); i.className=cls; i.textContent=txt; faixa.appendChild(i); while(faixa.querySelectorAll('i').length>12) faixa.removeChild(faixa.querySelector('i')); }
+  function acende(id,c){ var n=$(id); n.classList.add(c); setTimeout(function(){n.classList.remove(c)},650); }
+  function espera(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function viaja(sel,cor,ms,volta,forma){
+    return new Promise(function(ok){
+      var pth=document.querySelector(sel), L=pth.getTotalLength(), el;
+      if(forma==='d'){ el=document.createElementNS(NS,'rect'); el.setAttribute('width',11); el.setAttribute('height',11); el.setAttribute('rx',2); }
+      else { el=document.createElementNS(NS,'circle'); el.setAttribute('r',6); }
+      el.setAttribute('fill',cor); bolas.appendChild(el);
+      var t0=null; requestAnimationFrame(function f(t){ t0=t0||t; var k=Math.min(1,(t-t0)/ms); k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+        var pt=pth.getPointAtLength(volta?L*(1-k):L*k);
+        if(forma==='d') el.setAttribute('transform','translate('+pt.x+' '+pt.y+') rotate(45) translate(-5.5 -5.5)'); else { el.setAttribute('cx',pt.x); el.setAttribute('cy',pt.y); }
+        if(k<1) requestAnimationFrame(f); else { el.remove(); ok(); } });
+    });
+  }
+  async function envio(){
+    var ini=avancarIndice();
+    for(var k=0;k<2;k++){
+      var s=srv[(ini+k)%2], saudavel = s.n==='51' || saude2==='SERVING';
+      $('prox').textContent=s.id;
+      await viaja(s.ln,'#8E9AF5',520);
+      await viaja(s.ln,saudavel?'#2F9E6B':'#C98A1E',440,true);
+      if(!saudavel){ acende(s.no,'pulou'); marca('x','×'+s.n); continue; }
+      await viaja(s.ln,'#B07A1A',650,false,'d');
+      s.cont++; $(s.c).textContent=s.cont; acende(s.no,'aceso');
+      await viaja(s.hl,'#B07A1A',420,false,'d'); global++; $('cg').textContent='#'+global;
+      await viaja(s.ln,'#2F9E6B',520,true);
+      marca(s.cl,s.n); $('prox').textContent=srv[indice].id; return;
+    }
+  }
+
+  // ---------- laço ----------
+  var t0=performance.now(), sAlvo=0, sAtual=0;
+  function prog(){ var max=Math.max(1,hist.offsetHeight-innerHeight); return cl(-hist.getBoundingClientRect().top/max); }
+  if(reduz){ addEventListener('scroll',function(){ render(9,prog()); },{passive:true}); render(9,prog()); }
+  else {
+    (function tick(now){ var t=(now-t0)/1000; sAlvo=prog(); sAtual+=(sAlvo-sAtual)*.12; if(Math.abs(sAlvo-sAtual)<.0003) sAtual=sAlvo; render(t,sAtual); requestAnimationFrame(tick); })(t0);
+    (async function laco(){ await espera(2300); while(true){ if(!document.hidden && innerWidth>820) await envio(); await espera(650); } })();
+  }
+  // abas levam para a sua parte da história
+  [[0,.77],[1,.86],[2,.96]].forEach(function(a){ A[a[0]].onclick=function(){ var max=hist.offsetHeight-innerHeight; scrollTo({top:hist.offsetTop+a[1]*max,behavior:'smooth'}); }; });
 })();
 </script>
 </body>
