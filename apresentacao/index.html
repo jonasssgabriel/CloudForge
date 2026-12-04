@@ -822,7 +822,7 @@ html.forja-on {
   // a corda só desce quando a abertura da bigorna termina
   // segura o pêndulo parado no início enquanto a abertura está na tela; ele só começa
   // quando o corte de saída começa a revelar a hero, e não reinicia no fim
-  function abertura(){ var ov=document.getElementById('forja'); return ov && !ov.dataset.fim && !ov.style.clipPath; }
+  function abertura(){ var ov=document.getElementById('forja'); return ov && !ov.dataset.fim && !ov.dataset.saindo; }
 
   function quadro(now){
     requestAnimationFrame(quadro);
@@ -911,6 +911,6 @@ html.forja-on {
 </script>
 <script>
 </script>
-<script type="module" src="forja.js?v=22039"></script>
+<script type="module" src="forja.js?v=14575"></script>
 </body>
 </html>
