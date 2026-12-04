@@ -320,9 +320,32 @@ main>section#fluxo{background:var(--paper);color:var(--ink);border-top:0}
 footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 .rod-linha{padding-top:48px;padding-bottom:0}
 .rod-marca{font:800 15.2vw/.8 'Bricolage Grotesque',sans-serif;letter-spacing:-.055em;text-transform:uppercase;color:var(--paper);white-space:nowrap;text-align:center;margin:4vw 0 0;padding-bottom:2.4vw;user-select:none}
+/* abertura da bigorna */
+html.forja-on{overflow:hidden}
+#forja{position:fixed;inset:0;z-index:9999;background:#0E0F12;cursor:pointer}
+#forja canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.forja-txt{position:absolute;left:0;right:0;bottom:11vh;display:flex;flex-direction:column;align-items:center;gap:12px;color:#F2F1EC;text-align:center;pointer-events:none}
+.forja-txt b{display:flex;font:800 clamp(44px,8vw,124px)/.9 'Bricolage Grotesque',sans-serif;letter-spacing:-.045em;text-transform:uppercase;text-shadow:0 18px 40px rgba(0,0,0,.55)}
+.forja-txt b i{font-style:normal;display:inline-block;opacity:0;transform:translateY(-.55em) scaleY(1.25);filter:blur(6px);transform-origin:50% 100%}
+.forja-txt.on b i{animation:carimbo .55s cubic-bezier(.2,.9,.25,1.15) forwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes carimbo{60%{opacity:1;filter:blur(0);transform:translateY(.04em) scaleY(.9)}100%{opacity:1;filter:blur(0);transform:none}}
+.forja-txt em{display:block;width:0;height:2px;background:linear-gradient(90deg,transparent,#B07A1A,transparent);transition:width 1s cubic-bezier(.16,1,.3,1) .5s}
+.forja-txt.on em{width:min(520px,60vw)}
+.forja-txt span{font:600 12px 'DM Sans',sans-serif;letter-spacing:.28em;text-transform:uppercase;opacity:0;transform:translateY(8px);transition:opacity .8s .75s,transform .8s .75s}
+.forja-txt.on span{opacity:.65;transform:none}
+.forja-dica{position:absolute;left:0;right:0;bottom:4.5vh;margin:0;text-align:center;font:600 11px 'DM Sans',sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#F2F1EC;opacity:0;transition:opacity .8s;pointer-events:none}
+#forja.espera .forja-dica{animation:dica 2.4s ease-in-out infinite}
+@keyframes dica{0%,100%{opacity:.25}50%{opacity:.8}}
 </style>
 </head>
 <body>
+<div id="forja" role="img" aria-label="Abertura: uma bigorna cai e forja o CloudForge">
+  <canvas></canvas>
+  <div class="forja-txt"><b aria-label="CloudForge"><i style="--i:0">C</i><i style="--i:1">l</i><i style="--i:2">o</i><i style="--i:3">u</i><i style="--i:4">d</i><i style="--i:5">F</i><i style="--i:6">o</i><i style="--i:7">r</i><i style="--i:8">g</i><i style="--i:9">e</i></b><em></em><span>Serviço distribuído com gRPC em Java</span></div>
+  <p class="forja-dica">Clique para entrar</p>
+</div>
+<script>document.documentElement.classList.add('forja-on');</script>
+
 <div class="scroll-progress" id="progresso"></div>
 
 <nav class="topnav oculta" aria-label="Navegação">
@@ -385,8 +408,8 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
   <div class="wrap">
     <span class="lst-rot rv">Veja funcionando</span>
     <ul class="destinos">
-      <li class="rv"><a href="painel.html"><span class="n">01</span><span class="t">Painel</span><span class="d">O rodízio acontecendo: os 9 testes do enunciado, passo a passo. A tecla A roda todos.</span><span class="s">↗</span></a></li>
-      <li class="rv"><a href="apresentacao.html"><span class="n">02</span><span class="t">Slides</span><span class="d">A apresentação: arquitetura, código e testes. ← → navega, F deixa em tela cheia.</span><span class="s">↗</span></a></li>
+      <li class="rv"><a href="apresentacao.html"><span class="n">01</span><span class="t">Slides</span><span class="d">A apresentação: arquitetura, código e testes. ← → navega, F deixa em tela cheia.</span><span class="s">↗</span></a></li>
+      <li class="rv"><a href="painel.html"><span class="n">02</span><span class="t">Painel</span><span class="d">O rodízio acontecendo: os 9 testes do enunciado, passo a passo. A tecla A roda todos.</span><span class="s">↗</span></a></li>
       <li class="rv"><a href="https://github.com/jonasssgabriel/CloudForge"><span class="n">03</span><span class="t">Código</span><span class="d">Os quatro projetos do NetBeans, o contrato .proto e o README no GitHub.</span><span class="s">↗</span></a></li>
     </ul>
     <p class="destinos-nota rv">O painel roda aqui no navegador em modo simulado, com as mesmas regras. Ao vivo, ele mostra as chamadas gRPC reais dos servidores rodando no NetBeans.</p>
@@ -560,6 +583,8 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
   if(st.reduced){ st.s.a1=0; st.s.a2=0; }
   var visivel=true; new IntersectionObserver(function(es){ visivel=es[0]?es[0].isIntersecting:true; }).observe(root);
   var ultimo=performance.now(), acum=0; st.t0=ultimo;
+  // a corda só desce quando a abertura da bigorna termina
+  addEventListener('forja:fim',function(){ st.t0=performance.now(); st.s={a1:-.5,w1:0,a2:-.5,w2:0}; });
 
   function quadro(now){
     requestAnimationFrame(quadro);
@@ -647,5 +672,6 @@ footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 </script>
 <script>
 </script>
+<script type="module" src="forja.js"></script>
 </body>
 </html>
