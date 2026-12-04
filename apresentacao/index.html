@@ -320,6 +320,16 @@ main>section#fluxo{background:var(--paper);color:var(--ink);border-top:0}
 footer.rod{background:var(--ink);border-top:1px solid #F2F1EC22;overflow:hidden}
 .rod-linha{padding-top:48px;padding-bottom:0}
 .rod-marca{font:800 15.2vw/.8 'Bricolage Grotesque',sans-serif;letter-spacing:-.055em;text-transform:uppercase;color:var(--paper);white-space:nowrap;text-align:center;margin:4vw 0 0;padding-bottom:2.4vw;user-select:none}
+
+/* chamada do jogo no fim da página */
+#jogo{padding:12vh 0 4vh}
+.jogo-cta{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.jogo-t{margin:0;font:800 clamp(48px,9vw,150px)/.88 'Bricolage Grotesque',sans-serif;letter-spacing:-.05em;color:var(--paper)}
+.jogo-d{margin:0;max-width:620px;font:400 clamp(16px,1.4vw,19px)/1.55 'DM Sans',sans-serif;color:rgba(242,241,236,.68)}
+.jogo-b{display:inline-flex;align-items:center;gap:14px;margin-top:8px;padding:20px 34px;border-radius:999px;background:var(--paper);color:#0e0f12;font:700 18px/1 'DM Sans',sans-serif;text-decoration:none;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.jogo-b span{transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.jogo-b:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.jogo-b:hover span{transform:translateX(5px)}
 /* Abertura CloudForge — Motion Design Estilizado */
 html.forja-on {
   overflow: hidden;
@@ -651,6 +661,14 @@ html.forja-on {
     <p class="destinos-nota rv">O painel roda aqui no navegador em modo simulado, com as mesmas regras. Ao vivo, ele mostra as chamadas gRPC reais dos servidores rodando no NetBeans.</p>
   </div>
 </section>
+<section id="jogo">
+  <div class="wrap jogo-cta rv">
+    <span class="lst-rot">Desafio da turma</span>
+    <h2 class="jogo-t">Forja em Rodízio</h2>
+    <p class="jogo-d">Distribua as tarefas em rodízio, pule quem falhou no health check e entregue tudo antes do prazo de 3 segundos. Mesmo desafio para todo mundo no dia: compare a pontuação com a galera.</p>
+    <a class="jogo-b" href="jogo/">Jogar agora <span aria-hidden="true">→</span></a>
+  </div>
+</section>
 </main>
 
 <footer class="rod">
@@ -911,6 +929,6 @@ html.forja-on {
 </script>
 <script>
 </script>
-<script type="module" src="forja.js?v=8243"></script>
+<script type="module" src="forja.js?v=11403"></script>
 </body>
 </html>
