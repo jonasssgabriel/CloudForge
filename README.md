@@ -78,9 +78,7 @@ ServidorCloudForge ───────────────> ServicoNomes <
 | Entrada inválida | o servidor devolve `INVALID_ARGUMENT` |
 | Histórico global fora do ar | a tarefa é respondida e fica só no histórico local |
 
-## Material de estudo
-
-[`docs/CloudForge-Estudo.pdf`](docs/CloudForge-Estudo.pdf) explica todo o código e o porquê de cada decisão, com os prints dos testes.
+## Versão anterior
 
 A versão anterior do projeto (interface completa, antes do escopo de 27/11) está guardada no branch [`versao-anterior`](../../tree/versao-anterior) e na tag `v1-versao-anterior`.
 
