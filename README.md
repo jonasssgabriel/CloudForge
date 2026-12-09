@@ -47,6 +47,37 @@ ServidorCloudForge ───────────────> ServicoNomes <
 | **Quais** estão saudáveis | Health Check (`grpc.health.v1.Health`) |
 | **Para qual** vai cada tarefa | Round Robin feito à mão no cliente (sem `round_robin` pronto do gRPC) |
 
+## Conceitos principais
+
+| Conceito | O que significa aqui | No código |
+|---|---|---|
+| RPC com gRPC | o cliente chama um método de outro processo; o contrato fica no `.proto` | `cloudforge.proto`, `nomes.proto`, `historico.proto` |
+| Stub e canal | o canal é a conexão com um endereço; o stub é o objeto usado para chamar os métodos | `TelaCliente.atualizarLista` |
+| Descoberta de serviço | o cliente só conhece a porta 50050 e pergunta onde estão os servidores | `NomesService.Listar` |
+| Health Check | antes de enviar, o cliente pergunta se a instância está `SERVING` (prazo de 2 s) | `TelaCliente.escolherServidor` |
+| Round Robin | cada envio começa no servidor seguinte da lista | `TelaCliente.avancarIndice` |
+| Deadline | o cliente espera no máximo 3 s pela tarefa | `TelaCliente.enviarTarefa` |
+| Região crítica | só uma thread por vez numera e grava a tarefa | `CloudForgeServiceImpl.registrarTarefa` |
+| Estado local e global | cada instância numera o que processou; o histórico numera o conjunto | `HistoricoServiceImpl.registrar` |
+
+### O caminho de uma tarefa
+
+1. O cliente avança o índice do rodízio.
+2. Faz `Health.Check` no servidor da vez. Se ele não responder `SERVING`, testa o próximo, no máximo uma vez cada.
+3. Chama `ExecutarTarefa` com deadline de 3 s.
+4. O servidor confere se o cliente já desistiu, processa a entrada e só então numera a tarefa.
+5. O servidor avisa o histórico global (prazo de 1 s) e responde com o resultado.
+
+### Falhas
+
+| Situação | O que o sistema faz |
+|---|---|
+| Instância `NOT_SERVING` ou fora do ar | o cliente pula para a próxima |
+| Nenhuma instância saudável | o cliente avisa e não envia |
+| Servidor demora mais de 3 s | o cliente recebe `DEADLINE_EXCEEDED` |
+| Entrada inválida | o servidor devolve `INVALID_ARGUMENT` |
+| Histórico global fora do ar | a tarefa é respondida e fica só no histórico local |
+
 ## Material de estudo
 
 [`docs/CloudForge-Estudo.pdf`](docs/CloudForge-Estudo.pdf) explica todo o código e o porquê de cada decisão, com os prints dos testes.
